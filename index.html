@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineering Through the Ages</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 fill=%27%23050d17%27/%3E%3Cpath d=%27M4 26 A12 12 0 0 1 28 26%27 fill=%27none%27 stroke=%27%237fd6ff%27 stroke-width=%272%27/%3E%3Cpath d=%27M4 26h24M10 26v-8M22 26v-8%27 stroke=%27%23dde6ee%27 stroke-width=%271.5%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE   plain-spoken and admiring: a companion volume to Astronomy, Religion and Technology
+   IDEA    a blueprint that redraws itself: each age's great structure or machine in chalk-white and cyan lines, with forces shown in orange
+   PICTURE every stage is the thing itself in elevation or section (tower, wheel, pyramid, dome, bridge, engine, rocket, reactor)
+   COLOUR  blueprint night #050d17, drafting cyan; chips: cyan for built, amber for recorded, violet for reconstructed, rose for legend, gold for measured
+   TYPE    Cormorant Garamond for titles and narration, IBM Plex Mono for the readouts
+   LAYOUT  as Astronomy: picture fills the screen, clock top left (power, tallest structure), story at the bottom, cast list from the right. Dark by choice */
+:root{color-scheme:dark;--void:#050d17;--ink:#ece8df;--dim:#9693a6;--faint:#6f6c80;--line:rgba(236,232,223,.16);--gold:#7fd6ff;
+--display:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--void);color:var(--ink);font-family:var(--mono);font-size:12px;line-height:1.5;overflow:hidden;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.shade{text-shadow:0 0 2px rgba(5,13,23,.95),0 0 8px rgba(5,13,23,.85),0 1px 20px rgba(5,13,23,.7)}
+.mark{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;gap:12px;font-size:11px;color:var(--dim);pointer-events:none;z-index:2}
+.mark b{color:var(--ink);font-weight:500;font-family:var(--display);font-style:italic;font-size:17px;line-height:1}
+.mark::before{content:"";position:fixed;left:0;top:0;width:100%;height:190px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 560px 190px at 0 0,rgba(5,13,23,.82) 0%,rgba(5,13,23,.6) 40%,rgba(5,13,23,.25) 72%,rgba(5,13,23,0) 100%)}
+.clock{position:fixed;top:40px;left:16px;display:flex;flex-direction:column;gap:2px;pointer-events:none;z-index:2;max-width:min(520px,70vw)}
+#yr{font-size:15px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock .k{color:var(--faint)}
+#ctr,#sz{font-size:11.5px;color:var(--ink);opacity:.88}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:90px 16px 16px;z-index:3;background:linear-gradient(to top,rgba(5,13,23,.96) 0%,rgba(5,13,23,.9) 30%,rgba(5,13,23,.7) 58%,rgba(5,13,23,.3) 82%,rgba(5,13,23,0) 100%)}
+.inner{width:100%;max-width:1020px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.read{display:flex;flex-direction:column;gap:6px;transition:opacity .7s ease,filter .7s ease,transform .9s cubic-bezier(.16,1,.3,1);text-shadow:0 0 2px rgba(5,13,23,.95),0 0 10px rgba(5,13,23,.9)}
+.read.out{opacity:0;filter:blur(8px);transform:translateY(.5em)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(28px,4.6vw,44px);line-height:1.05;margin:0;text-wrap:balance}
+.chip{border:1px solid currentColor;border-radius:2px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.meta{color:var(--dim);font-size:12px}
+.meta span{color:var(--ink)}
+.note{margin:0;max-width:78ch;font-family:var(--display);font-size:18.5px;line-height:1.42;color:#dde6ee;text-wrap:pretty}
+.details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px;margin-top:4px}
+.details h2{margin:0 0 2px;font:500 11px/1.4 var(--mono);color:var(--gold)}
+.details p{margin:0;color:var(--dim);font-size:11.5px}
+.drawn{margin:0;color:var(--faint);font-size:11px;font-style:italic}
+.drawn:empty{display:none}
+.ctl{display:flex;align-items:center;gap:10px}
+button{font:inherit;color:var(--ink);background:rgba(5,13,23,.4);border:1px solid var(--line);border-radius:2px;padding:0 12px;height:40px;min-width:64px;cursor:pointer;font-size:11px}
+button:hover{border-color:var(--gold);color:var(--gold)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.track{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line)}
+input[type=range]::-moz-range-track{height:1px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);margin-top:-9px;box-shadow:0 0 18px rgba(127,214,255,.7)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold);box-shadow:0 0 18px rgba(127,214,255,.7)}
+.ticks{position:relative;height:18px;font-size:10.5px;color:var(--dim)}
+.ticks i{position:absolute;top:0;font-style:normal;cursor:pointer;white-space:nowrap;transform:translateX(-9px);padding:0 2px}
+.ticks i:hover,.ticks i.on{color:var(--gold)}
+#cast{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:5;background:rgba(5,13,23,.96);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .5s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;backdrop-filter:blur(8px)}
+#cast.open{transform:none}
+#cast header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px}
+#cast h2{margin:0;font:italic 500 28px/1 var(--display)}
+#cast .list{overflow:auto;padding:0 16px 24px}
+#cast h3{margin:18px 0 6px;font:500 11px var(--mono);color:var(--gold)}
+#cast a{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:2px 10px;padding:8px 6px;color:var(--ink);text-decoration:none;border-radius:2px}
+#cast a:hover,#cast a.on{background:rgba(127,214,255,.1)}
+#cast a .y{color:var(--faint);font-variant-numeric:tabular-nums;grid-row:span 2}
+#cast a .t{font:italic 500 18px/1.1 var(--display)}
+#cast a .w{color:var(--dim);font-size:11px}
+#info{display:none}
+@media (min-width:1100px) and (min-height:760px){
+  .hud{background:linear-gradient(to right,rgba(5,13,23,.92) 0%,rgba(5,13,23,.8) 36%,rgba(5,13,23,.2) 54%,rgba(5,13,23,0) 62%),linear-gradient(to top,rgba(5,13,23,.85) 0,rgba(5,13,23,0) 90px);-webkit-mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent);mask-image:linear-gradient(to top,#000 calc(100% - 90px),transparent)}
+  .inner{max-width:none}
+  .read{max-width:min(48vw,660px)}
+  .details{grid-template-columns:1fr;gap:8px}
+}
+.ticks i.hide{visibility:hidden}
+@media (max-width:900px){.details{grid-template-columns:1fr;gap:6px}.note{font-size:17px}}
+@media (max-width:600px){
+  #info{display:inline-block}
+  .read:not(.open) .note,.read:not(.open) .details,.read:not(.open) .drawn{display:none}
+  .read.open{max-height:52vh;overflow:auto}
+  h1{font-size:27px}
+  button{min-width:50px;padding:0 8px}
+  .ctl{gap:6px;flex-wrap:wrap}
+  .track{order:-1;flex:1 0 100%}
+  .ctl button{flex:1}
+  .hud{padding-top:36px}
+  .clock{top:36px}
+  #ctr{display:none}
+  .ticks{display:none}
+}
+@media (prefers-reduced-motion:reduce){.read{transition:opacity .3s!important;filter:none!important;transform:none!important}#cast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="A blueprint of light that redraws itself as each age's great structure or machine"></canvas>
+<div class="mark shade"><span><b>Engineering Through the Ages</b></span><span id="count"></span></div>
+<div class="clock shade" aria-live="polite">
+  <span id="yr"></span>
+  <span id="ctr"></span>
+  <span id="sz"></span>
+</div>
+
+<div class="hud">
+  <div class="inner">
+    <div class="read" id="read">
+      <div class="row"><h1 id="title"></h1><span class="chip" id="chip"></span></div>
+      <div class="meta row" id="meta"></div>
+      <p class="note" id="note"></p>
+      <div class="details">
+        <div><h2 id="h_who"></h2><p id="who"></p></div>
+        <div><h2 id="h_how"></h2><p id="inst"></p></div>
+        <div><h2 id="h_shift"></h2><p id="shift"></p></div>
+      </div>
+      <p class="drawn" id="drawn"></p>
+    </div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="Previous stage" title="Previous (←)">←</button>
+      <button id="play" type="button" title="Play (space)">Play</button>
+      <div class="track">
+        <input id="t" type="range" min="0" max="1" step="1" value="0">
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <button id="next" type="button" aria-label="Next stage" title="Next (→)">→</button>
+      <button id="snd" type="button" aria-pressed="false" title="Sound (M)">Sound</button>
+      <button id="info" type="button" aria-pressed="false">Info</button>
+      <button id="castBtn" type="button" aria-expanded="false" aria-controls="cast">Cast</button>
+    </div>
+  </div>
+</div>
+
+<aside id="cast" aria-label="Everything on the journey">
+  <header><h2>The cast</h2><button id="castX" type="button" aria-label="Close the cast list">Close</button></header>
+  <div class="list" id="castList"></div>
+</aside>
+
+<script>
+{
+"use strict";
+/* ---------- particles ---------- */
+const cv=document.getElementById("c"),ctx=cv.getContext("2d");
+const Q=new URLSearchParams(location.search),FREEZE=Q.has("time")?+Q.get("time"):null;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0,H=0,DPR=1,u=1,cx=0,cy=0,tu=1,tcx=0,tcy=0,AX=1.4,AY=1.2;
+const N=innerWidth<600?2600:4600;
+const PX=new Float32Array(N),PY=new Float32Array(N),PB=new Float32Array(N),PS=new Float32Array(N),PC=new Uint8Array(N);
+const A=new Float32Array(N),B=new Float32Array(N),C=new Float32Array(N),D=new Float32Array(N),K=new Float32Array(N);
+for(let i=0;i<N;i++){A[i]=Math.random()*.9998+1e-4;B[i]=Math.random();C[i]=Math.random();D[i]=Math.random();K[i]=.03+.05*Math.random();PX[i]=(Math.random()*2-1)*2;PY[i]=(Math.random()*2-1)*1.5}
+const COLS=["#ece8df","#e8b563","#7fd6ff","#e07bd0","#f2734a","#5b8cff","#6b5fa8","#ff4a3a","#ffe36a","#6fe08a","#9a6bff","#ff9a3c"];
+const SPR=COLS.map(col=>{const s=document.createElement("canvas");s.width=s.height=32;const g=s.getContext("2d");const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,"#fff");gr.addColorStop(.18,col);gr.addColorStop(.45,col+"55");gr.addColorStop(1,col+"00");g.fillStyle=gr;g.fillRect(0,0,32,32);return s});
+const TAU=Math.PI*2,PI=Math.PI,sin=Math.sin,cos=Math.cos,sqrt=Math.sqrt,exp=Math.exp,pow=Math.pow,abs=Math.abs,floor=Math.floor,min=Math.min,max=Math.max;
+const G=(a,b)=>sqrt(-2*Math.log(a))*cos(TAU*b),G2=(a,b)=>sqrt(-2*Math.log(a))*sin(TAU*b);
+const H1=(k,s)=>{const v=sin(k*127.1+s*311.7)*43758.5453;return v-floor(v)};
+const fr=v=>v-floor(v),cl=(v,a,b)=>v<a?a:v>b?b:v;
+let T=0;
+function set(o,x,y,b,c,s){o.x=x;o.y=y;o.b=b;o.c=c;o.s=s===undefined?1:s}
+function blob(o,x,y,r,a,b,br,col,s){set(o,x+G(a,b)*r,y+G2(a,b)*r,br,col,s)}
+function ring(o,x,y,r,a,b,w,br,col,s){const t=a*TAU,rr=r+(b-.5)*w;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function seg(o,x1,y1,x2,y2,s,br,col,j){set(o,x1+(x2-x1)*s+(j||0),y1+(y2-y1)*s,br,col,.9)}
+function disc(o,x,y,r,a,b,br,col,s){const t=a*TAU,rr=sqrt(b)*r;set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,s)}
+function box(o,x0,y0,x1,y1,a,b,br,col,s){set(o,x0+(x1-x0)*a,y0+(y1-y0)*b,br,col,s)}
+function arc(o,x,y,r,t0,t1,s,br,col,w,j){const t=t0+(t1-t0)*s,rr=r+(w?(j-.5)*w:0);set(o,x+cos(t)*rr,y+sin(t)*rr,br,col,.9)}
+/* a polyline sampled by arc length: mk once, then at(p,s) for s in [0,1] */
+function mk(pts,closed){if(closed)pts=pts.concat([pts[0]]);const cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));return{p:pts,c:cum,L:cum[cum.length-1]}}
+const AT=[0,0];
+function at(P,s){const d=cl(s,0,1)*P.L,c=P.c;let lo=0,hi=c.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(c[m]<d)lo=m;else hi=m}const k=(d-c[lo])/((c[hi]-c[lo])||1),p=P.p;AT[0]=p[lo][0]+(p[hi][0]-p[lo][0])*k;AT[1]=p[lo][1]+(p[hi][1]-p[lo][1])*k;return AT}
+function line(o,P,s,br,col,w,j,sz){const q=at(P,s);set(o,q[0]+(w?(j-.5)*w:0),q[1]+(w?(fr(j*7.3)-.5)*w:0),br,col,sz===undefined?.9:sz)}
+
+const CFG={title:"Engineering Through the Ages",range:"Position in the history of engineering",fade:"rgba(5,13,23,.34)",
+chips:{built:["Built","#7fd6ff"],recorded:["Recorded","#f2a55c"],reconstructed:["Reconstructed","#b49bff"],legend:["Legend","#e07bd0"],measured:["Measured","#e9d36a"]},
+clock:["Power","Tallest structure"],heads:["Who","How it was done","What changed"],
+root:[55,61.74,65.41,73.42,82.41],bell:8,cut:700,voice:[[1,.24,"triangle"],[2,.1,"sine"],[3,.05,"triangle"],[4.01,.03,"sine"]]};
+const ERAS=[[0,"Stone and muscle"],[4,"Arches and domes"],[8,"Gears and spires"],[11,"Steam and iron"],[15,"Steel and current"],[19,"The atom and the Moon"],[22,"Planet scale"]],TICK=["Stone","Arches","Gears","Steam","Steel","Atom","Planet"];
+const PYR="The Great Pyramid, 146.6 m (now about 139 m)";
+const S=[
+{id:"jericho",y:"c. 8300 BCE",t:"A tower before towns had names",chip:"built",meta:"Jericho, West Bank",c1:"Human muscle",c2:"The Tower of Jericho, about 8.5 m",
+note:"Eleven thousand years ago, villagers at Jericho built a round stone tower eight and a half metres tall, with a staircase of 22 steps inside it, beside a massive wall. They had no metal, no wheel and no writing. Nobody is sure what it was for: defence, flood control, a lookout, or a ritual building. One study found that at the summer solstice the shadow of a nearby mountain falls across it at sunset. Whatever its purpose, it is one of the oldest stone towers known.",
+who:"Pre-Pottery Neolithic villagers; excavated by Kathleen Kenyon in the 1950s.",how:"Undressed stones laid without mortar, hauled and lifted by hand.",shift:"People began to build to last, and to build together.",drawn:"The tower in cutaway with its inner stair; proportions approximate."},
+{id:"wheel",y:"c. 3300–3100 BCE",t:"The wheel and its axle",chip:"built",meta:"Ljubljana Marshes, Slovenia",c1:"Muscle; oxen",c2:"Mud-brick temples and earth mounds",
+note:"The oldest wooden wheel yet found was preserved in a marsh near Ljubljana. Radiocarbon dating puts it at 5,100–5,350 years old. It is made of two ash boards, 72 cm across, and its oak axle has a square end so that wheel and axle turned together. Pictures of wagons appear at about the same time from Mesopotamia to Poland. The hard part was never the round shape: it was the axle and the hub, fitted closely enough to turn freely and strong enough to carry a load.",
+who:"Copper Age farmers of the Ljubljana Marshes; the wheel was found in 2002.",how:"Woodworking with stone and copper tools; a fixed axle turning with the wheel.",shift:"Loads could be rolled instead of carried or dragged.",drawn:"A two-plank wheel turning on its axle."},
+{id:"pyramid",y:"c. 2560 BCE",t:"Two million blocks",chip:"reconstructed",meta:"Giza, Egypt",c1:"Muscle, sledges, boats and the Nile flood",c2:PYR,
+note:"The Great Pyramid of Khufu rose 146.6 metres from about 2.3 million blocks of stone. Its sides are aligned to north, south, east and west to within a fraction of a degree. For nearly 3,800 years it was the tallest structure on Earth. A logbook found in 2013 at Wadi al-Jarf, the diary of an official named Merer, records his crew ferrying limestone down the Nile from the Tura quarries for its casing. How the blocks were raised, by straight ramps, spiral ramps or something else, is still argued.",
+who:"Hemiunu, by tradition the architect; organised crews of paid workers, not slaves, whose village and bakeries have been excavated.",how:"Copper tools, sledges on wetted sand, canals and boats, ramps, astronomical alignment.",shift:"Engineering became the management of thousands of people as well as stone.",drawn:"A pyramid with one straight construction ramp, one of several proposals; the sledge is schematic."},
+{id:"qanat",y:"From the early 1st millennium BCE",t:"Rivers under the desert",chip:"built",meta:"Persia (Iran)",c1:"Gravity",c2:PYR,
+note:"In the deserts of Persia, engineers dug tunnels that run from the water table beneath the hills, sloping down so gently that water flows out by gravity to villages and fields many kilometres away. From the surface, a qanat looks like a line of holes: vertical shafts dug for air and for lifting out the spoil. Water underground does not evaporate, so it reaches the fields. Some qanats have carried water for well over a thousand years, and UNESCO lists eleven of them as World Heritage.",
+who:"Generations of well-diggers (muqannis), a skilled and dangerous trade passed down in families.",how:"Survey with lamps and levels, shafts every few dozen metres, a gradient of a few metres per kilometre.",shift:"Settled life in places with almost no rain.",drawn:"A qanat in section; the slope is exaggerated."},
+{id:"archimedes",y:"c. 250 BCE",t:"Give me a place to stand",chip:"legend",meta:"Syracuse, Sicily",c1:"Muscle, multiplied by levers and pulleys",c2:PYR,
+note:"Archimedes proved the law of the lever: weights balance at distances in inverse proportion to their size. ‘Give me a place to stand and I will move the Earth,’ he is said to have boasted. Plutarch tells how he dragged a fully loaded ship ashore single-handed with a system of pulleys. The water screw that bears his name, a helix turning inside a tube to lift water, may be older than him; he is credited with it, but the attribution is uncertain. Some of the stories, like burning Roman ships with mirrors, are probably legend.",
+who:"Archimedes of Syracuse (c. 287–212 BCE), killed when the Romans took the city.",how:"Mathematical proof applied to machines: lever, pulley, screw.",shift:"Machines could be designed by reasoning, not only by trial.",drawn:"An Archimedes screw lifting water from a lower pool to a higher one."},
+{id:"pantheon",y:"c. 113–125 CE",t:"A sphere of concrete and light",chip:"built",meta:"Rome",c1:"Muscle; treadwheel cranes",c2:PYR,
+note:"The Pantheon's dome is 43.3 metres across, and it is just as high from the floor to the opening at its crown: a whole sphere would fit inside. Nearly 1,900 years later it is still the largest dome of unreinforced concrete in the world. Roman builders made the concrete lighter as it went up, using heavy stone in the foundations and light pumice near the top, and cut coffers into the underside to remove weight. The oculus, about 8 metres wide, is the only window. A disc of sunlight moves around the walls through the day.",
+who:"Built under the emperor Hadrian; the architect is not known for certain.",how:"Roman concrete (volcanic ash and lime), graded aggregate, coffers, a thick ring at the base.",shift:"Space itself, enclosed and lit from above, became the building's purpose.",drawn:"The Pantheon in section, with the sphere that fits inside it and the beam of light from the oculus."},
+{id:"hagia",y:"532–537",t:"A dome hung from heaven",chip:"built",meta:"Constantinople (Istanbul)",c1:"Muscle",c2:PYR,
+note:"The emperor Justinian gave two mathematicians, Anthemius of Tralles and Isidore of Miletus, the task of building the greatest church in the world. They finished Hagia Sophia in under six years. Its dome sits on four arches over a square, carried by curved triangles called pendentives, and is braced by half-domes. A ring of forty windows at its base makes it seem to float; the historian Procopius wrote that it looked suspended from heaven by a golden chain. The first dome fell in an earthquake in 558; it was rebuilt higher and still stands.",
+who:"Anthemius of Tralles and Isidore of Miletus; Isidore the Younger, who rebuilt the dome.",how:"Brick and mortar, pendentives, half-domes to carry the thrust.",shift:"A round dome on a square plan: a template for churches and mosques for a thousand years.",drawn:"Main dome, its forty windows and the half-domes below; simplified."},
+{id:"zhaozhou",y:"c. 595–605",t:"The open-shouldered bridge",chip:"built",meta:"Zhao County, Hebei, China",c1:"Muscle",c2:PYR,
+note:"Li Chun's bridge over the Xiao River spans about 37 metres with a single flattened stone arch, a segment of a circle rather than a half-circle, so the road over it stays low. In each shoulder of the arch he opened two smaller arches. They lighten the bridge and let floodwater pass through instead of pushing against it. It has stood for some 1,400 years through floods, wars and earthquakes, and is the oldest standing open-spandrel stone arch bridge in the world.",
+who:"Li Chun, a craftsman of the Sui dynasty.",how:"Twenty-eight parallel arch rings of limestone, tied with iron.",shift:"Openings in the spandrels, an idea Europe would not use widely until the 14th century.",drawn:"The bridge and its reflection."},
+{id:"jazari",y:"1206",t:"The book of ingenious devices",chip:"recorded",meta:"Diyarbakır, Artuqid court (Turkey)",c1:"Falling water and weights",c2:PYR,
+note:"Ismail al-Jazari, chief engineer to the Artuqid court, wrote down how to build fifty machines: water clocks, automata, fountains and pumps. His water-raising machines turned rotary motion into the back-and-forth of a pump through cranks and gears, and his instructions were detailed enough that modern makers have rebuilt several of his designs from the book. His famous elephant clock put Indian, Greek, Persian and Chinese motifs together in one machine.",
+who:"Badi' al-Zaman Abu al-'Izz Ismail ibn al-Razzaz al-Jazari.",how:"Gears, cams, cranks, float valves and water power, with illustrated building instructions.",shift:"Engineering knowledge written down so that others could build from it.",drawn:"Meshing gears driving a chain of buckets; not a copy of one drawing in the book."},
+{id:"gothic",y:"1140–1311",t:"Flying buttresses",chip:"built",meta:"Saint-Denis · Chartres · Lincoln",c1:"Muscle; treadwheel cranes",c2:"Lincoln Cathedral's spire, about 160 m (estimated)",
+note:"Gothic builders worked out how to push walls almost out of existence. Pointed arches and ribbed vaults gather the weight of the roof onto a few points; flying buttresses carry the outward push over the side aisles and down to the ground. Between, the walls could become glass. Around 1311 the central spire of Lincoln Cathedral, about 160 metres high, finally overtook the Great Pyramid as the tallest structure on Earth, until it blew down in 1548. Master masons did it with geometry and experience, centuries before a theory of structures.",
+who:"Master masons such as Villard de Honnecourt, whose sketchbook survives, and the crews of Chartres and Lincoln.",how:"Pointed arches, ribbed vaults, flying buttresses, pinnacles that add weight to the piers.",shift:"Height and light by directing forces along chosen paths.",drawn:"A cathedral in section; orange shows the thrust flowing down the buttresses."},
+{id:"florence",y:"1420–1436",t:"A dome without scaffolding",chip:"built",meta:"Florence",c1:"Oxen, through a reversing hoist",c2:"Lincoln Cathedral's spire, about 160 m (estimated)",
+note:"For decades Florence Cathedral had a hole over its crossing 45 metres wide, too wide for the wooden centring a dome normally rested on while it was built. Filippo Brunelleschi, a goldsmith, won the commission with a dome that would support itself as it rose: two shells, the inner one carrying the outer, built of brick laid in a herringbone pattern that locked each course. He invented an ox-driven hoist with a reversing gear to lift the materials. It is still the largest masonry dome ever built.",
+who:"Filippo Brunelleschi; his rival Lorenzo Ghiberti; the master masons of the Opera del Duomo.",how:"Double shell, eight ribs, herringbone brickwork, chains of stone and iron around the base.",shift:"The Renaissance engineer as inventor of machines and methods.",drawn:"The octagonal dome with its ribs, lantern and herringbone pattern."},
+{id:"steam",y:"1712–1776",t:"Fire that pumps water",chip:"recorded",meta:"Dudley, West Midlands · Glasgow · Birmingham",c1:"Steam, from coal",c2:"Strasbourg Cathedral, 142 m",
+note:"Mines were flooding. In 1712 Thomas Newcomen set up an engine near Dudley Castle that filled a cylinder with steam, condensed it with cold water, and let air pressure push the piston down, rocking a great beam that worked a pump. It worked, but it wasted most of its fuel reheating the cylinder each stroke. In 1765 James Watt hit on a separate condenser, so the cylinder could stay hot. Watt and Matthew Boulton sold engines from 1776 that used far less coal. Steam soon drove mills, ships and locomotives.",
+who:"Thomas Newcomen; James Watt; Matthew Boulton; John Wilkinson, whose boring machine made accurate cylinders possible.",how:"Atmospheric pressure, then steam pressure, acting on a piston; a beam to transfer the motion.",shift:"Energy from fuel instead of muscle, wind or water: the Industrial Revolution.",drawn:"A beam engine pumping a mine."},
+{id:"ironbridge",y:"1779",t:"The iron bridge",chip:"built",meta:"Coalbrookdale, Shropshire",c1:"Coal, as coke for smelting iron",c2:"Strasbourg Cathedral, 142 m",
+note:"Over the River Severn, Abraham Darby III cast and raised the first major bridge made of iron: five arched ribs spanning 30 metres, about 380 tonnes of cast iron. Nobody had built in iron at this scale, so the parts were joined with the joints of carpentry, dovetails and mortise-and-tenons, as if the iron were wood. It opened in 1781 and still stands. The coke-smelting that his grandfather had perfected in the same valley made cheap iron possible.",
+who:"Abraham Darby III; the architect Thomas Farnolls Pritchard.",how:"Cast-iron ribs erected in three months, joined like timber.",shift:"Iron became a structural material: the road to railways, ships and skyscrapers.",drawn:"The arch and its rings, reflected in the river."},
+{id:"rocket",y:"1829–1830",t:"Rocket",chip:"recorded",meta:"Rainhill and the Liverpool & Manchester Railway",c1:"Steam",c2:"Strasbourg Cathedral, 142 m",
+note:"In October 1829, the directors of a new railway held a contest at Rainhill to choose their locomotive. George and Robert Stephenson's Rocket won, reaching about 30 miles an hour. Its secrets were a boiler with many fire tubes and a blast pipe that used exhaust steam to draw the fire. In September 1830 the Liverpool and Manchester Railway opened: the first intercity line run entirely by steam on a timetable. Within twenty years Britain had laid thousands of miles of track.",
+who:"George and Robert Stephenson; Henry Booth, who suggested the multi-tube boiler.",how:"Multi-tube boiler, blast pipe, wheels coupled to pistons.",shift:"Land travel faster than a horse, for anyone with a ticket.",drawn:"An early locomotive on rails, simplified."},
+{id:"brooklyn",y:"1869–1883",t:"The great bridge",chip:"built",meta:"New York City",c1:"Steam; compressed air in the caissons",c2:"Cologne Cathedral, 157 m",
+note:"The Brooklyn Bridge spans 486 metres between granite towers, the longest suspension bridge in the world when it opened in 1883 and the first hung from steel wire. John A. Roebling designed it and died of tetanus after an accident before work began. His son Washington took over and was crippled by the bends after working in the pressurised caissons under the river. His wife Emily Warren Roebling learned the engineering, carried his instructions, and ran the work for over a decade. She was the first to cross it.",
+who:"John A. Roebling; Washington Roebling; Emily Warren Roebling; about 600 workers, at least 20 of whom died.",how:"Caissons sunk to bedrock, steel wire spun into four main cables, diagonal stays for stiffness.",shift:"Steel cable made long spans possible.",drawn:"Towers, main cables, suspenders and stays."},
+{id:"eiffel",y:"1887–1889",t:"Three hundred metres of iron",chip:"built",meta:"Paris",c1:"Steam cranes and muscle",c2:"The Eiffel Tower, 300 m",
+note:"Built for the World's Fair of 1889, the Eiffel Tower is 18,000 wrought-iron parts held by 2.5 million rivets. Its shape follows the wind: the curve of its legs was calculated so that the tower resists the push of the wind with minimal material. It took just over two years to build. At 300 metres it nearly doubled the height of anything before it, and stayed the tallest structure in the world until 1930. Artists signed a protest against it. Now it is Paris.",
+who:"Gustave Eiffel's company; engineers Maurice Koechlin and Émile Nouguier; architect Stephen Sauvestre.",how:"Prefabricated wrought-iron lattice, every part drawn to a tenth of a millimetre, riveted on site.",shift:"Height from lightness rather than mass.",drawn:"The tower's outline and lattice."},
+{id:"grid",y:"1882–1896",t:"Power along a wire",chip:"recorded",meta:"New York · Niagara Falls · Buffalo",c1:"Electricity, from coal and falling water",c2:"The Eiffel Tower, 300 m",
+note:"In 1882 Thomas Edison's Pearl Street Station began selling electric light to customers in lower Manhattan, using direct current that could only travel about a mile. Nikola Tesla and George Westinghouse backed alternating current, which transformers could raise to high voltage for long distances. In 1895 the Adams power plant at Niagara Falls began generating with AC, and in 1896 it sent power to Buffalo, about 40 km away. Alternating current won, and the electric grid grew to be perhaps the largest machine ever built.",
+who:"Thomas Edison; Nikola Tesla; George Westinghouse; the engineers of the Niagara project.",how:"Generators, transformers, high-voltage lines.",shift:"Energy could be made in one place and used in another.",drawn:"Falling water, a line of towers and an alternating current flowing to the city."},
+{id:"wright",y:"1903",t:"Twelve seconds",chip:"recorded",meta:"Kill Devil Hills, North Carolina",c1:"A 12-horsepower petrol engine",c2:"The Eiffel Tower, 300 m",
+note:"On 17 December 1903, Orville Wright flew the Wright Flyer for 12 seconds and 37 metres. Later that day Wilbur flew 260 metres in 59 seconds. The brothers, bicycle makers from Ohio, had built their own wind tunnel to measure wings when the published data proved wrong, and their mechanic Charlie Taylor built a light engine for them. Their real breakthrough was control: warping the wings to roll, with a rudder and elevator, so the pilot could steer in three dimensions.",
+who:"Wilbur and Orville Wright; Charlie Taylor; earlier pioneers such as Otto Lilienthal and George Cayley.",how:"Wind-tunnel testing, wing warping, a light engine, propellers designed as rotating wings.",shift:"Controlled, powered flight.",drawn:"A biplane in the airflow, simplified."},
+{id:"hoover",y:"1931–1936",t:"Concrete that had to be cooled",chip:"built",meta:"Black Canyon, Nevada and Arizona",c1:"Falling water (hydroelectric)",c2:"The Empire State Building, 381 m",
+note:"Hoover Dam is a curved wall of concrete 221 metres high that holds back the Colorado River. Poured all at once, that much concrete would have taken over a century to cool and would have cracked as it did. So it was poured in blocks, with pipes running through them carrying chilled water. It was finished two years ahead of schedule. Officially, 96 workers died building it. Its turbines still supply power to millions of people in three states.",
+who:"Chief engineer Frank Crowe; the Six Companies consortium; the Bureau of Reclamation; thousands of workers in the Depression.",how:"Diversion tunnels, concrete in interlocking blocks, refrigerated cooling pipes, an arch-gravity design.",shift:"Rivers reshaped at the scale of a landscape.",drawn:"The arch-gravity dam with its reservoir."},
+{id:"pile",y:"2 December 1942",t:"The first chain reaction",chip:"recorded",meta:"University of Chicago",c1:"Nuclear fission",c2:"The Empire State Building, 381 m",
+note:"Under the stands of a football field in Chicago, Enrico Fermi's team stacked graphite blocks and lumps of uranium into a pile, with cadmium control rods to absorb neutrons. On 2 December 1942 they slowly withdrew the last rod, and the neutron count kept rising on its own: each split uranium nucleus releasing neutrons that split more. It produced half a watt. Three years later the same science destroyed Hiroshima and Nagasaki; in 1954 a reactor at Obninsk in the Soviet Union first fed a power grid.",
+who:"Enrico Fermi; Leo Szilard; Leona Woods, the youngest member of the team; Arthur Compton.",how:"Graphite to slow neutrons, uranium as fuel, control rods, careful measurement.",shift:"The energy inside atoms, for power and for weapons.",drawn:"A stack of blocks; inside it neutrons branch into a chain."},
+{id:"container",y:"1956",t:"The box",chip:"recorded",meta:"Newark to Houston",c1:"Diesel",c2:"TV masts in the US, nearly 500 m",
+note:"On 26 April 1956 a converted tanker, the Ideal X, sailed from Newark to Houston carrying 58 metal boxes. Malcom McLean, a trucking owner, had realised that it was cheaper to lift a whole box than to load cargo piece by piece. Standard sizes were agreed in the 1960s, and cranes, ships, trains and lorries were redesigned around them. The cost of loading a ship fell by more than ninety percent. Today almost everything you own has probably travelled in a container.",
+who:"Malcom McLean; engineer Keith Tantlinger, who designed the box and its corner fittings.",how:"Standard boxes with twist-locks, cellular ships, gantry cranes.",shift:"Globalisation: shipping became so cheap that distance almost stopped mattering.",drawn:"A container ship being loaded by a gantry crane."},
+{id:"saturn",y:"1967–1973",t:"Saturn V",chip:"measured",meta:"Kennedy Space Center, Florida",c1:"Kerosene, liquid hydrogen and liquid oxygen",c2:"The KVLY-TV mast, North Dakota, 628 m",
+note:"The Saturn V stood 110.6 metres tall and weighed about 2,900 tonnes fuelled. Its five F-1 engines burned kerosene and liquid oxygen, producing about 35 meganewtons of thrust. It launched thirteen times between 1967 and 1973 and never lost a payload; in July 1969 it sent Apollo 11 to the Moon. It took the work of some 400,000 people across NASA and its contractors, organised by systems engineering: the discipline of making millions of parts work together.",
+who:"Wernher von Braun's team at Marshall (von Braun had built V-2 missiles for Nazi Germany); NASA; Boeing, North American Aviation, Douglas.",how:"Three stages, each dropped when empty; exhaustive testing of every stage.",shift:"Humans left the Earth.",drawn:"The rocket rising on its exhaust."},
+{id:"chunnel",y:"1988–1994",t:"Under the sea",chip:"built",meta:"Folkestone to Coquelles",c1:"Electricity, driving the boring machines",c2:"The KVLY-TV mast, North Dakota, 628 m",
+note:"The Channel Tunnel is 50.5 kilometres long, 37.9 of them under the sea: the longest undersea section of any tunnel in the world. Eleven tunnel-boring machines chewed through a layer of chalk marl chosen because it is soft to cut but keeps the water out. British and French crews met under the Channel on 1 December 1990, their two tunnels missing each other by less than half a metre after 38 kilometres of digging. It opened in 1994.",
+who:"Transmanche Link, a consortium of ten companies; about 13,000 workers at the peak.",how:"Tunnel-boring machines, laser guidance, lining rings of concrete segments.",shift:"Britain joined to the continent by land for the first time since the Ice Age.",drawn:"A cutter head turning, and the lined tunnel behind it."},
+{id:"iss",y:"1998 to today",t:"A house in orbit",chip:"measured",meta:"About 400 km up",c1:"Sunlight, through solar arrays",c2:"The KVLY-TV mast, North Dakota, 628 m",
+note:"The International Space Station was assembled in orbit from 1998, piece by piece, by more than forty flights. It is about 109 metres end to end, about the length of an American football field, and weighs around 420 tonnes. It goes round the Earth every 90 minutes or so. Five space agencies, from the United States, Russia, Europe, Japan and Canada, built it together, and people have lived on board without a break since November 2000.",
+who:"NASA, Roscosmos, ESA, JAXA and the Canadian Space Agency; hundreds of astronauts and cosmonauts.",how:"Modules built on Earth, joined in space by robotic arms and spacewalks.",shift:"Engineering with no ground to stand on, by countries that had been rivals.",drawn:"The truss, the solar arrays and the modules above the Earth's edge."},
+{id:"burj",y:"2004–2010",t:"Eight hundred and twenty-eight metres",chip:"measured",meta:"Dubai",c1:"Electricity",c2:"The Burj Khalifa, 828 m",
+note:"The Burj Khalifa is shaped to fool the wind. Its Y-shaped plan of three wings braces a central concrete core, and its setbacks spiral up the tower so that the wind cannot form regular eddies that would make it sway. When it opened in 2010 it was taller than any structure ever built, mast or building, by nearly 200 metres. Concrete for it was pumped more than 600 metres up, a record at the time.",
+who:"Architect Adrian Smith and structural engineer William F. Baker of Skidmore, Owings & Merrill; Samsung C&T and partners.",how:"Buttressed core, high-strength concrete, setbacks tuned in wind-tunnel tests.",shift:"A building as a machine for managing wind.",drawn:"The tower's stepped profile."},
+{id:"nif",y:"5 December 2022",t:"A star in a capsule",chip:"measured",meta:"Lawrence Livermore National Laboratory, California",c1:"Fusion, briefly, from lasers",c2:"The Burj Khalifa, 828 m",
+note:"Four years ago today, at the National Ignition Facility, 192 laser beams delivered 2.05 megajoules of light to a peppercorn-sized capsule of hydrogen fuel. The capsule imploded and fused, releasing 3.15 megajoules: the first time a fusion experiment in the laboratory gave out more energy than was put into the fuel. It is not yet a power station: the lasers drew far more energy from the grid than came out. But it showed that the physics of ignition works.",
+who:"The NIF team at Lawrence Livermore; decades of fusion research worldwide.",how:"Inertial confinement: lasers heat a gold cylinder, whose X-rays crush the fuel capsule.",shift:"A proof of principle for the energy source of the stars.",drawn:"Laser beams converging on the capsule; the flash is drawn, not to scale."}
+];
+
+/* ---------- drawing ---------- */
+function bgE(a,b,c,d,o,dim){const g=.25,x=(a*2-1)*AX,y=(b*2-1)*AY,dm=dim===undefined?1:dim;
+ if(d<.5)return set(o,x,Math.round(y/g)*g,.045*dm,5,.7);if(d<.97)return set(o,Math.round(x/g)*g,y,.045*dm,5,.7);return set(o,x,y,.25*pow(c,3)*dm,0,.6)}
+const E_EIF=[[-.62,-.66],[-.38,-.36],[-.22,-.08],[-.12,.2],[-.05,.5],[-.02,.68],[0,.74]];
+function eifW(y){for(let i=1;i<E_EIF.length;i++)if(y<=E_EIF[i][1]){const p=E_EIF[i-1],q=E_EIF[i],k=(y-p[1])/(q[1]-p[1]);return-(p[0]+(q[0]-p[0])*k)}return 0}
+const E_BURJ=[[-.34,-.66],[-.34,-.48],[-.27,-.48],[-.27,-.3],[-.21,-.3],[-.21,-.1],[-.16,-.1],[-.16,.1],[-.12,.1],[-.12,.28],[-.08,.28],[-.08,.44],[-.04,.44],[-.04,.6],[-.012,.6],[-.006,.8]];
+function burjW(y){for(let i=1;i<E_BURJ.length;i++)if(y<=E_BURJ[i][1])return-E_BURJ[i][0];return 0}
+const E_FISS=(()=>{const L=[];let seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};(function f(x,y,dep,ang){if(dep>5)return;const n=dep<2?3:2;for(let k=0;k<n;k++){const t=ang+(k-(n-1)/2)*1.4+(rn()-.5),l=.12+rn()*.08,x2=x+cos(t)*l,y2=y+sin(t)*l*.7;if(abs(x2)>.6||abs(y2)>.4)continue;L.push([x,y,x2,y2,dep]);f(x2,y2,dep+1,t)}})(0,-.02,0,0);return L})();
+const E_BEAMS=Array.from({length:24},(_,k)=>{const z=1-2*(k+.5)/24,th=k*2.39996;return[sqrt(1-z*z)*cos(th),z]});
+
+const SH={
+jericho(f,a,b,c,d,o){const X=-.12,R=.3,Y0=-.62,Hh=.62;
+ if(f<.4){const y=Y0+b*Hh,u=a*2-1,x=X+u*R,stone=.5+.5*sin(u*14+floor(y*22)*1.7)*sin(y*70),cyl=.35+.65*sqrt(1-u*u);return set(o,x,y,(.08+.16*stone)*cyl*(abs(u)>.94?2:1),11,1)}
+ if(f<.62){const s=a*22,k=floor(s),t=fr(s),x0=X+R*.6-k/22*R*1.2,y0=Y0+.02+k/22*(Hh-.05),st=(Hh-.05)/22;return t<.5?set(o,x0,y0+t*2*st+(b-.5)*.006,.7,0,.75):set(o,x0-(t-.5)*2*R*1.2/22,y0+st,.7,0,.75)}
+ if(f<.72)return set(o,X-R-.02-(a*.9),Y0+b*.32,.14+.1*sin(a*60)*sin(b*30),11,1);
+ if(f<.78){const x=(a*2-1)*AX;return set(o,x,Y0-.01,.3,2,1)}
+ if(f<.82){const t=a*PI;return set(o,X+cos(t)*R,Y0+Hh+sin(t)*.03,.5,2,1)}
+ return bgE(a,b,c,d,o)},
+wheel(f,a,b,c,d,o){const X=0,Y=.02,R=.5,rot=-T*.5,P=(x,y,br,col,s)=>set(o,X+x*cos(rot)-y*sin(rot),Y+x*sin(rot)+y*cos(rot),br,col,s);
+ if(f<.5){const t=a*TAU,r=sqrt(b)*R,x=cos(t)*r,y=sin(t)*r,grain=.5+.5*sin(y*60+sin(x*8)*3),joint=abs(y)<.008;if(abs(x)<.06&&abs(y)<.06)return P(x,y,0,11,1);return P(x,y,joint?.6:.12+.14*grain,11,1)}
+ if(f<.62)return ring(o,X,Y,R,a,b,.015,.55,0,1);
+ if(f<.7){const s=a*4,k=floor(s),t=fr(s),Q=[[-.06,-.06],[.06,-.06],[.06,.06],[-.06,.06],[-.06,-.06]];return P(Q[k][0]+(Q[k+1][0]-Q[k][0])*t,Q[k][1]+(Q[k+1][1]-Q[k][1])*t,.7,2,.9)}
+ if(f<.78)return set(o,X+(b-.5)*.03,Y+(a-.5)*.03,.5,1,1);
+ if(f<.84){const x=(a*2-1)*AX;return set(o,x,Y-R-.01,.3,2,1)}
+ if(f<.88)return seg(o,X-R,Y-R-.06,X+R,Y-R-.06,a,.35,4,0);
+ return bgE(a,b,c,d,o)},
+pyramid(f,a,b,c,d,o){const Y0=-.58,Hh=.95,Wd=.95;
+ if(f<.5){const y=Y0+b*Hh,w=Wd*(1-b),x=(a*2-1)*w,course=fr((y-Y0)*40)<.12;return set(o,x,y,(course?.32:.14)*(x>0?1:.7),11,1)}
+ if(f<.6){const s=a,side=c<.5?-1:1;return seg(o,side*Wd,Y0,0,Y0+Hh,s,.5,0,(b-.5)*.008)}
+ if(f<.7){const s=a;return seg(o,1.25,Y0,.48,Y0+Hh*.5,s,.3,4,0)}
+ if(f<.73){const p=fr(T*.06),x=1.25-p*.77,y=Y0+p*Hh*.5;return box(o,x-.03,y+.005,x+.03,y+.04,a,b,.8,8,.8)}
+ if(f<.78){const x=(a*2-1)*AX;return set(o,x,Y0-.005,.28,2,1)}
+ if(f<.82)return disc(o,-.85,.62,.07,a,b,.6,8,1);
+ return bgE(a,b,c,d,o)},
+qanat(f,a,b,c,d,o){const hill=x=>x<-.4?-.1+(-.4-x)*.4:x<.6?-.1-(x+.4)*.45:-.55,TY=x=>-.4-(x+1.25)*.0811;
+ if(f<.18){const x=-1.4+a*2.8;return set(o,x,hill(x)+(b-.5)*.01,.4,11,1)}
+ if(f<.32){const x=-1.4+a*2.8,y=hill(x)-b*(hill(x)+AY);return set(o,x,y,.035,4,1)}
+ if(f<.4){const x=-1.4+a*.8;return set(o,x,-.43+(b-.5)*.012,.3,5,1)}
+ if(f<.52){const x=-1.25+a*1.85;return set(o,x,TY(x)+(b-.5)*.02,.45,0,1)}
+ if(f<.62){const k=floor(a*10),x=-1.15+k*.16,y=TY(x)+b*(hill(x)-TY(x));return set(o,x+(c-.5)*.008,y,.22,0,.7)}
+ if(f<.67){const k=floor(a*10),x=-1.15+k*.16;return blob(o,x,hill(x)+.015,.014,b,c,.4,11,.9)}
+ if(f<.82){const s=fr(c+T*.08),x=-1.25+s*1.85;return set(o,x,TY(x)+.005+(b-.5)*.008,.7,2,.8)}
+ if(f<.9){const k=floor(a*7),x=.7+k*.09+(b-.5)*.02,y=-.55+c*.12*(1-abs(b-.5)*2);return set(o,x,y,.35,9,.9)}
+ return bgE(a,b,c,d,o,.7)},
+archimedes(f,a,b,c,d,o){const x0=-.75,y0=-.45,x1=.65,y1=.38,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,R=.13,rot=T*1.2;
+ if(f<.2){const s=a,side=c<.5?-1:1;return set(o,x0+ux*s*L+nx*R*side,y0+uy*s*L+ny*R*side,.4,0,1)}
+ if(f<.5){const s=a,t=s*L/.18*TAU-rot,v=sin(t)*R,front=cos(t);return set(o,x0+ux*s*L+nx*v,y0+uy*s*L+ny*v,front>0?.55:.12,front>0?2:5,1)}
+ if(f<.64){const p=fr(c-T*.12),s=p,t=s*L/.18*TAU-rot,v=sin(t)*R*.6-R*.4;return set(o,x0+ux*s*L+nx*v,y0+uy*s*L+ny*v,.6,2,.7)}
+ if(f<.74)return set(o,x0-.45+a*.6,y0-.08-b*.12,.18+.08*sin(a*30+T*2),5,1);
+ if(f<.8)return set(o,x1-.05+a*.55,y1+.02-b*.08,.2,5,1);
+ if(f<.86){const s=b;return set(o,x1+.45+s*.1,y1-.06-s*.3,.5*(1-s),2,.8)}
+ if(f<.9){const t=a*TAU;return set(o,x1+ux*.02+cos(t)*.06,y1+uy*.02+sin(t)*.06,.5,11,1)}
+ return bgE(a,b,c,d,o)},
+pantheon(f,a,b,c,d,o){const X=0,R=.5,Yd=-.1,Y0=-.6,oc=.05;
+ if(f<.3){const t=a*PI,r=R+b*(.06+.12*(1-sin(t))*.6);if(abs(t-PI/2)<oc*2.2&&r<R+.08)return set(o,X+cos(t)*r,Yd+sin(t)*r,0,0,1);return set(o,X+cos(t)*r,Yd+sin(t)*r,.4,0,1)}
+ if(f<.42){const k=floor(a*5),t=(.12+b*.36)*PI,side=c<.5?-1:1,r=R-.005;const tt=side<0?PI-t:t;const cof=fr((t/PI-.12)/.36*5)<.6;return set(o,X+cos(tt)*(r-.02*(k%2)),Yd+sin(tt)*(r-.02),cof?.25:.05,1,.8)}
+ if(f<.56){const side=c<.5?-1:1,x=X+side*(R+b*.14),y=Y0+a*(Yd-Y0);return set(o,x,y,.3,0,1)}
+ if(f<.62)return ring(o,X,Yd,R,a,b,.004,.18,5,.8);
+ if(f<.64)return seg(o,X-R-.2,Y0,X+R+.2,Y0,a,.4,0,0);
+ if(f<.8){const s=b,sx=X+(a-.5)*oc*2,sy=Yd+R,ex=X+.3+(a-.5)*.1,ey=Y0;return set(o,sx+(ex-sx)*s,sy+(ey-sy)*s,.18,8,1.2)}
+ if(f<.84)return blob(o,X+.3,Y0+.01,.04,a,b,.6,8,1);
+ return bgE(a,b,c,d,o,.7)},
+hagia(f,a,b,c,d,o){const Y=.16,R=.34;
+ if(f<.24){const t=a*PI;return set(o,cos(t)*R,Y+.07+sin(t)*R*.78+(b-.5)*.012,.5,0,1)}
+ if(f<.34){const k=floor(a*40),t=(k+.5)/40*PI;return set(o,cos(t)*R,Y+b*.07,c<.6?.75:.1,c<.6?8:0,.8)}
+ if(f<.5){const side=c<.5?-1:1,t=a*PI/2;return set(o,side*(R+sin(t)*.3),Y-.16+cos(t)*.23+(b-.5)*.01,.4,0,1)}
+ if(f<.6){const side=c<.5?-1:1;return set(o,side*(R+.3+a*.32),-.1+(b-.5)*.012,.35,0,1)}
+ if(f<.78){const y=-.62+b*(.52),x=(a*2-1)*.96,win=fr(x*5)<.3&&fr((y+.62)*5)<.4&&y<-.2;return set(o,x,y,win?.3:.06,win?8:11,1)}
+ if(f<.82)return set(o,(a*2-1)*R,Y+(b-.5)*.01,.4,0,1);
+ if(f<.88){const s=b,k=floor(a*8),t=(k+.5)/8*PI;return set(o,cos(t)*R*(1-s*.9),Y+.03-s*.62,.1*(1-s),8,1.2)}
+ if(f<.92){const x=(a*2-1)*AX;return set(o,x,-.63,.3,2,1)}
+ return bgE(a,b,c,d,o,.7)},
+zhaozhou(f,a,b,c,d,o){const WL=-.38,R=.95,Yc=-.92+0,spanH=.5,arch=x=>{const cy=WL-.5,r=Math.hypot(.92,spanH+.5-.5);return cy+sqrt(max(0,r*r-x*x))},Rr=Math.hypot(.92,.5),cyA=WL+.5-Rr,ah=x=>cyA+sqrt(max(0,Rr*Rr-x*x)),refl=d<.3,M=(x,y,br,col)=>set(o,x+(refl?.01*sin(T*1.3+y*40):0),refl?WL-(y-WL)*.9:y,refl?br*.3:br,col,1);
+ if(f<.3){const x=(a*2-1)*.92,y=ah(x)+b*.06;return M(x,y,.5,0)}
+ if(f<.46){const x=(a*2-1)*1.15,top=WL+.62+.03*(1-(x/1.15)**2),y=max(x<-.92||x>.92?WL:ah(x)+.06,WL)+(c)*(top-max(x<-.92||x>.92?WL:ah(x)+.06,WL));const sp=[[-.68,.12],[-.4,.09],[.4,.09],[.68,.12]];for(const q of sp){const dx=x-q[0];if(abs(dx)<q[1]&&y<top-.06&&y>ah(q[0])+.06&&(dx*dx/(q[1]*q[1])+((y-(ah(q[0])+.06))/(q[1]*1.6))**2)<1)return M(x,y,0,11)}return M(x,y,.16,11)}
+ if(f<.6){const k=floor(a*4),q=[[-.68,.12],[-.4,.09],[.4,.09],[.68,.12]][k],t=b*PI,y0=ah(q[0])+.06;return M(q[0]+cos(t)*q[1],y0+sin(t)*q[1]*1.6,.5,0)}
+ if(f<.68){const x=(a*2-1)*1.2;return M(x,WL+.62+.03*(1-(x/1.2)**2)+(b-.5)*.012,.55,0)}
+ if(f<.82){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.6,.05+.03*sin(x*10+T),5,1)}
+ return bgE(a,b,c,d,o,.7)},
+jazari(f,a,b,c,d,o){const g1=[-.25,.08,.32,24],g2=[.22,.3,.16,12],rot=T*.4;
+ const gear=(g,sp,ph)=>{const t=a*TAU,n=g[3],tooth=fr((t+sp)/TAU*n)<.5?.035:0;if(c<.6)return set(o,g[0]+cos(t)*(g[2]+tooth+(b-.5)*.01),g[1]+sin(t)*(g[2]+tooth),.55,1,.9);if(c<.85){const k=floor(b*6),tt=k/6*TAU+sp,s=d;return set(o,g[0]+cos(tt)*g[2]*s,g[1]+sin(tt)*g[2]*s,.35,1,.9)}return blob(o,g[0],g[1],.02,b,d,.7,8,1)};
+ if(f<.36)return gear(g1,rot,0);
+ if(f<.56)return gear(g2,-rot*2+.13,0);
+ if(f<.8){const L=1.7,s=fr(a+T*.04),x0=g1[0];let x,y;const P=s*L;if(P<.65){x=x0-.32;y=g1[1]-P}else if(P<.85){const t=(P-.65)/.2*PI;x=x0-cos(t)*.32;y=g1[1]-.65-sin(t)*.1}else if(P<1.5){x=x0+.32;y=g1[1]-.65+(P-.85)}else{const t=(P-1.5)/.2*PI;x=x0+cos(t)*.32;y=g1[1]+sin(t)*.32}
+  const bk=fr(s*14)<.25;return set(o,x+(b-.5)*.01,y,bk?.6:.15,bk?2:0,bk?1.2:.8)}
+ if(f<.88){const x=(a*2-1)*AX;return set(o,x,-.62-b*.25,.08+.05*sin(x*9+T*2),5,1)}
+ return bgE(a,b,c,d,o,.7)},
+gothic(f,a,b,c,d,o){const sd=c<.5?-1:1,TOP=.2;
+ if(f<.18){const t=PI-a*PI/3;return set(o,sd*-(.25+cos(t)*.5)*-1*-1+0*sd,TOP+sin(t)*.5,.55,0,1)}
+ if(f<.3)return set(o,sd*.25+(b-.5)*.05,-.62+a*(TOP+.62),.45,0,1);
+ if(f<.38){const x=sd*(.25+a*.37);return set(o,x,.0-.2*a+(b-.5)*.01,.35,0,1)}
+ if(f<.48)return set(o,sd*.62+(b-.5)*.07,-.62+a*.92,.45,0,1);
+ if(f<.52){const s=a;return set(o,sd*.62+(1-s)*.035*(b-.5)*2,.3+s*.14,.5,0,.9)}
+ if(f<.64){const s=a,cx_=sd*.47,cy_=.32,x=(1-s)*(1-s)*sd*.25+2*(1-s)*s*cx_+s*s*sd*.62,y=(1-s)*(1-s)*.12+2*(1-s)*s*cy_+s*s*.18;return set(o,x,y+(b-.5)*.015,.45,0,1)}
+ if(f<.8){const s=fr(b+T*.22);let x,y;if(s<.4){const q=s/.4,cx_=sd*.47;x=(1-q)*(1-q)*sd*.25+2*(1-q)*q*cx_+q*q*sd*.62;y=(1-q)*(1-q)*.12+2*(1-q)*q*.32+q*q*.18}else{x=sd*.62;y=.18-(s-.4)/.6*.8}return set(o,x,y,.8,4,.8)}
+ if(f<.86){const x=(a*2-1)*.25,t=Math.acos(min(1,(.25-abs(x))/.5));return set(o,x,TOP+.433+.15-abs(x)*.6,.4,0,1)}
+ if(f<.9){const x=(a*2-1)*AX;return set(o,x,-.63,.3,2,1)}
+ return bgE(a,b,c,d,o,.7)},
+florence(f,a,b,c,d,o){const Y0=-.22,R=.55,Hh=.62,prof=s=>{const t=s*PI/2;return[R*(1-.0)*cos(t)*(1-.0),Hh*sin(t)]};
+ if(f<.3){const k=floor(c*5),u=[-1,-.55,0,.55,1][k],s=a,p=prof(s);return set(o,u*p[0]*(k===2?.02:1),Y0+p[1],k===2||abs(u)===1?.55:.4,0,1)}
+ if(f<.6){const s=a,p=prof(s),u=b*2-1,x=u*p[0],y=Y0+p[1],hb=abs(fr(y*28+abs(u)*4)-.5)<.12;return set(o,x,y,hb?.22:.06,4,1)}
+ if(f<.7){const y=.38+b*.12,w=.05*(1-b*.6);return set(o,(a*2-1)*w,y,.55,8,1)}
+ if(f<.82){const y=Y0-.3+b*.3,x=(a*2-1)*(R+.05),win=abs(fr(x*3)-.5)<.08&&b>.3&&b<.75;return set(o,x,y,win?.5:.14,win?8:11,1)}
+ if(f<.88)return seg(o,-1.1,Y0-.3,1.1,Y0-.3,a,.4,0,0);
+ return bgE(a,b,c,d,o,.7)},
+steam(f,a,b,c,d,o){const tilt=.18*sin(T*1.1),PX0=0,PY0=.32,L=.68,ex=x=>[PX0+x*cos(tilt),PY0+x*sin(tilt)];
+ if(f<.18){const q=ex((a*2-1)*L);return set(o,q[0],q[1]+(b-.5)*.04,.55,0,1)}
+ if(f<.26)return seg(o,PX0,PY0,PX0,-.62,a,.45,0,(b-.5)*.08);
+ const lx=ex(-L),rx=ex(L);
+ if(f<.34)return seg(o,lx[0],lx[1],lx[0],-.02,a,.5,1,0);
+ if(f<.46){const s=a*4,k=floor(s),t=fr(s),Q=[[-.78,-.42],[-.58,-.42],[-.58,0],[-.78,0],[-.78,-.42]];return set(o,Q[k][0]+(Q[k+1][0]-Q[k][0])*t,Q[k][1]+(Q[k+1][1]-Q[k][1])*t,.45,0,1)}
+ if(f<.5){const y=-.42+(.42+lx[1]-.24)*0+(-.02-(-.42))*(.5-.5*sin(T*1.1))*.8;return box(o,-.77,y-.01,-.59,y+.02,a,b,.8,4,.9)}
+ if(f<.62){const t=a*TAU,r=sqrt(b);return set(o,-1.08+cos(t)*r*.18,-.55+sin(t)*r*.12,.25,4,1)}
+ if(f<.72){const s=fr(c+T*.15),x=-1.08+G(a,b)*.04*(1+s*3)+s*.2,y=-.42+s*.9;return set(o,x,y,.3*(1-s),0,1.2)}
+ if(f<.8)return seg(o,rx[0],rx[1],rx[0],-.95,a,.5,1,0);
+ if(f<.88){const x=rx[0]+(a-.5)*.16,y=-.62-b*.5;return set(o,x,y,.08,5,1)}
+ if(f<.92){const x=(a*2-1)*AX;return set(o,x,-.62,.3,2,1)}
+ return bgE(a,b,c,d,o,.6)},
+ironbridge(f,a,b,c,d,o){const WL=-.32,R=.62,refl=d<.3,M=(x,y,br,col)=>set(o,x+(refl?.01*sin(T*1.3+y*40):0),refl?WL-(y-WL)*.9:y,refl?br*.3:br,col,1);
+ if(f<.45){const k=floor(c*3),r=R-k*.07,t=a*PI;return M(cos(t)*r,WL+sin(t)*r,.55-.1*k,k?1:0)}
+ if(f<.6){const k=floor(a*2),side=k?1:-1,x=side*(R+.06),cxr=side*(R-.08);const t=b*TAU;return M(cxr+side*.02+cos(t)*.07,WL+.48+sin(t)*.07,.45,1)}
+ if(f<.74){const x=(a*2-1)*(R+.5);return M(x,WL+R+.03+(b-.5)*.02,.55,0)}
+ if(f<.8){const k=floor(a*16),x=(k/15*2-1)*(R+.3),y=WL+R+.03+b*.1;return M(x,y,.4,0)}
+ if(f<.86){const side=c<.5?-1:1;return M(side*(R+.12+a*.4),WL+b*(R+.03),.15,11)}
+ if(f<.94){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.6,.05+.03*sin(x*10+T),5,1)}
+ return bgE(a,b,c,d,o,.6)},
+rocket(f,a,b,c,d,o){const RY=-.5,sh=fr(T*.08)*0;
+ if(f<.08){const x=(a*2-1)*AX;return set(o,x,RY+(c<.5?0:.03),.4,0,1)}
+ if(f<.12){const k=floor(a*40),x=-AX+((k+fr(-T*.4))/40)*2*AX;return box(o,x-.01,RY-.03,x+.01,RY,b,c,.2,11,1)}
+ const wh=(x,y,r,rot)=>{if(c<.6)return ring(o,x,y,r,a,b,.012,.6,0,1);const k=floor(b*12),t=k/12*TAU+rot;return seg(o,x,y,x+cos(t)*r,y+sin(t)*r,d,.4,0)};
+ if(f<.32)return wh(.05,RY+.25,.25,-T*1.6);
+ if(f<.42)return wh(-.55,RY+.12,.12,-T*3.3);
+ if(f<.58){const x=-.6+a*.75,y=RY+.2+b*.15+(x+.6)*.18;return set(o,x,y,.3,11,1)}
+ if(f<.64)return box(o,.18,RY+.38,.24,RY+.78,a,b,.45,0,1);
+ if(f<.78){const s=fr(c+T*.3),x=.21-s*.7+G(a,b)*.03*(1+s*4),y=RY+.8+s*.45+G2(a,b)*.02*(1+s*3);return set(o,x,y,.3*(1-s),0,1.3)}
+ if(f<.84)return seg(o,-.1,RY+.32,.05,RY+.25,a,.5,4,0);
+ if(f<.9)return box(o,-.75,RY+.18,-.6,RY+.36,a,b,.25,1,1);
+ return bgE(a,b,c,d,o,.6)},
+brooklyn(f,a,b,c,d,o){const D=-.22,TX=.5,TT=.45,sag=x=>D+.04+ (TT-.04)*((abs(x)-0)/TX)**2;
+ if(f<.26){const side=c<.5?-1:1,x=side*TX+(a-.5)*.12,y=-.62+b*(TT+.62+.05);const arch=abs(x-side*TX)<.035&&y>D+.05&&y<.3+.04*(1-((x-side*TX)/.035)**2);return set(o,x,y,arch?0:.4,0,1)}
+ if(f<.4){const x=(a*2-1)*TX;return set(o,x,sag(x)+(b-.5)*.01,.6,2,1)}
+ if(f<.48){const side=c<.5?-1:1,x=side*(TX+a*.65),y=TT-(TT-D+.02)*sqrt(a);return set(o,x,y,.5,2,1)}
+ if(f<.62){const k=floor(a*30),x=-TX+(k+.5)/30*2*TX,y=D+b*(sag(x)-D);return set(o,x,y,.22,0,.8)}
+ if(f<.72){const side=c<.5?-1:1,k=floor(a*6),t=b,ex=side*(TX-(k+1)*.07);return seg(o,side*TX,TT-.05,ex,D,t,.18,0)}
+ if(f<.8){const x=(a*2-1)*1.25;return set(o,x,D+(b-.5)*.02,.5,0,1)}
+ if(f<.9){const x=(a*2-1)*AX;return set(o,x,-.62-b*.4,.05+.03*sin(x*10+T),5,1)}
+ return bgE(a,b,c,d,o,.6)},
+eiffel(f,a,b,c,d,o){
+ if(f<.3){const side=c<.5?-1:1,y=-.66+a*1.34,w=eifW(y);return set(o,side*w+(b-.5)*.012,y,.55,0,1)}
+ if(f<.6){const y=-.66+a*1.2,w=eifW(y),u=b*2-1,diag=abs(fr((u*w*6+y*6))-.5)<.06||abs(fr((-u*w*6+y*6))-.5)<.06;if(y<-.3&&abs(u)<.55&&y<-.66+.26*sqrt(max(0,1-(u/.55)**2)))return set(o,u*w,y,0,0,1);return set(o,u*w,y,diag?.3:.03,diag?1:5,.8)}
+ if(f<.7){const t=a*PI,y0=-.66;return set(o,cos(t)*.25,y0+sin(t)*.22,.45,0,1)}
+ if(f<.8){const k=c<.5?0:1,y=[-.36,.2][k],w=eifW(y)+.03;return set(o,(a*2-1)*w,y+(b-.5)*.03,.55,1,1)}
+ if(f<.84)return blob(o,0,.76,.012,a,b,.9,8,1);
+ if(f<.88){const x=(a*2-1)*AX;return set(o,x,-.67,.3,2,1)}
+ return bgE(a,b,c,d,o,.6)},
+grid(f,a,b,c,d,o){const tw=[[-.8,.35],[-.35,.28],[.08,.22],[.48,.17],[.85,.13]],G0=-.6,ph=T*2;
+ if(f<.32){const k=floor(a*5),q=tw[k],h=q[1]+.25,x=q[0],y=G0+b*h,w=.06*(1-b)+.01;if(c<.55)return set(o,x+(c<.27?-w:w),y,.45,0,.9);if(c<.75){const yy=G0+h*fr(b*4),s=fr(b*4*1)<.5;return set(o,x+(fr(d*4)-.5)*2*w*(1-(yy-G0)/h),yy,.3,0,.8)}return set(o,x+(b-.5)*.18,G0+h,.45,0,.9)}
+ if(f<.6){const seg_=floor(a*4),p=tw[seg_],q=tw[seg_+1],s=b,x=p[0]+(q[0]-p[0])*s,y=G0+p[1]+.25+(q[1]-p[1])*s-.07*sin(PI*s),pulse=.5+.5*sin(x*14-ph);return set(o,x,y,.15+.5*pulse*pulse,pulse>.8?8:2,.9)}
+ if(f<.76){const x=-1.25+G(a,b)*.05,y=.6-b*1.2;return set(o,x+sin(y*9+T*4)*.01,y,.3,2,1)}
+ if(f<.86){const k=floor(a*40),x=1.02+H1(k,1)*.3,y=G0+H1(k,2)*.3;return blob(o,x,y,.006,b,c,.4+.4*sin(T*3+k),8,.8)}
+ if(f<.9){const x=(a*2-1)*AX;return set(o,x,G0,.3,2,1)}
+ return bgE(a,b,c,d,o,.6)},
+wright(f,a,b,c,d,o){const bob=.02*sin(T*1.3);
+ if(f<.3){const k=c<.5?0:1,y=.08+k*.18+bob;return set(o,-.75+a*1.5,y+(b-.5)*.015+.01*sin(a*PI),.55,0,1)}
+ if(f<.42){const k=floor(a*8),x=-.7+k*.2,y=.08+b*.18+bob;return set(o,x,y,.4,0,.8)}
+ if(f<.48){const y=.03+bob+(b-.5)*.01;return set(o,-.92+a*.25,y,.45,0,1)}
+ if(f<.52)return seg(o,-.92,.03+bob,-.7,.12+bob,a,.3,0,0);
+ if(f<.6){const side=c<.5?-1:1,t=a*TAU,ph=T*30;return set(o,.5+side*.18+cos(t)*.01,.17+bob+sin(t)*.09*abs(cos(ph+side)),.5,2,.8)}
+ if(f<.64)return box(o,.72,.06+bob,.78,.3+bob,a,b,.4,0,1);
+ if(f<.86){const y=(b*2-1)*.7,x0=fr(c+T*.25)*2.6-1.3,over=abs(y-.17)<.18;const dy=over?(y>.17?.04:-.02)*exp(-((x0)**2)*3):0;return set(o,x0,y+dy,.1,5,.9)}
+ if(f<.9){const x=(a*2-1)*AX;return set(o,x,-.58+.04*sin(x*3),.25,11,1)}
+ return bgE(a,b,c,d,o,.5)},
+hoover(f,a,b,c,d,o){const crest=.32,base=-.6,w=y=>.18+(y-base)*.55;
+ if(f<.42){const y=base+b*(crest-base),ww=w(y),u=a*2-1,lift=(y-base)/(crest-base);return set(o,u*ww,y-.1*(1-u*u)*lift*0-.06*(1-u*u),(.14+.14*abs(u))*(fr((y-base)*12)<.1?2:1),0,1)}
+ if(f<.58){const y=base+b*1.05,yy=min(y,crest),x=(c<.5?-1:1)*(w(yy)+a*.7);return set(o,x,y,.08+.1*sin(y*25+a*11),4,1)}
+ if(f<.66){const x=(a*2-1)*(w(crest)+.4),y=crest+.02+b*.1;return set(o,x,y,.1+.06*sin(x*10+T),5,1)}
+ if(f<.7){const u=a*2-1;return set(o,u*w(crest),crest-.06*(1-u*u)+(b-.5)*.015,.65,0,1)}
+ if(f<.82){const k=floor(c*4),s=fr(b+T*.6),x=(k-1.5)*.08+G(a,d)*.015*(1+s*3),y=base-.02-s*.22;return set(o,x,y,.45*(1-s),2,1)}
+ if(f<.88){const k=floor(c*2),side=k?1:-1;return box(o,side*.32-.06,crest+.0,side*.32+.06,crest+.14,a,b,.35,0,1)}
+ return bgE(a,b,c,d,o,.5)},
+pile(f,a,b,c,d,o){
+ if(f<.42){const t=a*TAU,r=sqrt(b),x=cos(t)*r*.72,y=sin(t)*r*.48,row=floor((y+.5)*16),bx=fr(x*6+(row%2)*.5);return set(o,x,y,(abs(bx-.5)>.44||fr((y+.5)*16)<.1)?.3:.07,bx<.12&&row%3===0?1:0,1)}
+ if(f<.47)return ring(o,0,0,1,a,b,0,0,0);
+ if(f<.85){const L=E_FISS,p=fr(T*.15),e=L[floor(a*L.length)],on=p*6>e[4],s=b;if(!on)return set(o,e[0],e[1],0,4,1);const head=min(1,p*6-e[4]);return seg(o,e[0],e[1],e[2],e[3],s*head,.85,e[4]<2?8:4,0)}
+ if(f<.9){const t=a*TAU;return set(o,cos(t)*.74,sin(t)*.5,.25,2,1)}
+ if(f<.94)return seg(o,.74,.05,1.1,.05,a,.45,5,(b-.5)*.03);
+ return bgE(a,b,c,d,o,.6)},
+container(f,a,b,c,d,o){const WL=-.38,deck=-.22,cols=[7,5,9,11,2,1];
+ if(f<.18){const x=-1+a*2,bow=x>.75?(x-.75)*.6:0,y=WL-.12+b*(deck-WL+.12)+bow*b;return set(o,x,y,(b<.1||b>.9)?.55:.12,0,1)}
+ if(f<.62){const k=floor(a*48),i=k%12,j=floor(k/12),x0=-.88+i*.135,y0=deck+j*.085,col=cols[floor(H1(i,j)*6)];return box(o,x0+.004,y0+.004,x0+.131,y0+.081,b,c,c<.06||c>.94||b<.04||b>.96?.6:.16,col,.8)}
+ const p=fr(T*.07),lift=p<.5?sin(p*2*PI)*.5:0,cx_=.25+(p<.5?0:-.0);
+ if(f<.74){const side=c<.5?-1:1;return set(o,.25+side*.42+(b-.5)*.03,-.62+a*1.3,.4,0,1)}
+ if(f<.8)return set(o,-.25+a*1.1,.68+(b-.5)*.03,.45,0,1);
+ if(f<.84){const y=deck+.34+lift;return seg(o,.33,.68,.33,y+.08,a,.3,0,0)}
+ if(f<.9){const y=deck+.34+lift;return box(o,.27,y,.4,y+.08,a,b,.6,8,.8)}
+ if(f<.95){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.4,.05+.03*sin(x*10+T),5,1)}
+ return bgE(a,b,c,d,o,.5)},
+saturn(f,a,b,c,d,o){const rise=fr(T*.03)*.25,X=0,Y0=-.52+rise,Hh=1.0,w=.075;
+ if(f<.4){const y=Y0+b*Hh*.86,x=(a*2-1)*w,band=[.32,.58,.72].some(v=>abs(b-v)<.012);return set(o,X+x,y,band?.2:.42,abs(x)>w*.85?0:0,1)}
+ if(f<.48){const s=b,y=Y0+Hh*.86+s*.12,ww=w*(1-s)*.8;return set(o,X+(a*2-1)*ww,y,.5,0,1)}
+ if(f<.5)return seg(o,X,Y0+Hh*.98,X,Y0+Hh*1.08,a,.5,0,0);
+ if(f<.56){const side=c<.5?-1:1;return set(o,X+side*(w+a*.05),Y0+b*.12*(1-a),.45,0,1)}
+ if(f<.86){const s=fr(c+T*.6),x=X+G(a,b)*(.04+s*.25),y=Y0-.02-s*1.0;return set(o,x,y,(1-s)*.85,s<.15?0:s<.4?8:s<.7?11:4,1.2)}
+ return bgE(a,b,c,d,o,.4)},
+chunnel(f,a,b,c,d,o){const X=.35,Y=.05,R=.42,rot=T*.25;
+ if(f<.14)return ring(o,X,Y,R,a,b,.03,.6,0,1);
+ if(f<.3){const k=floor(a*6),t=k/6*TAU+rot,r=.06+b*(R-.08);return set(o,X+cos(t)*r,Y+sin(t)*r,.45,0,1)}
+ if(f<.44){const k=floor(a*36),t=H1(k,1)*TAU+rot,r=.08+H1(k,2)*(R-.12);return blob(o,X+cos(t)*r,Y+sin(t)*r,.01,b,c,.85,8,.8)}
+ if(f<.5)return disc(o,X,Y,.06,a,b,.5,1,1);
+ if(f<.84){const k=floor(b*9),z=fr(k/9+T*.03),s=pow(z,1.6),r=R*(1-s*.85),cx2=X-s*1.35,cy2=Y-s*.08,t=a*TAU;return set(o,cx2+cos(t)*r,cy2+sin(t)*r,.4*(1-z*.6),k%3===0?2:5,.9)}
+ if(f<.9){const t=a*TAU,s=b;return set(o,X-s*1.35+cos(t)*.02,Y-R*(1-s*.85)+.03-s*.08,.3,1,.8)}
+ return bgE(a,b,c,d,o,.4)},
+iss(f,a,b,c,d,o){const Y=.25;
+ if(f<.12)return set(o,-.95+a*1.9,Y+(b-.5)*.03,.55,0,1);
+ if(f<.56){const k=floor(a*8),side=k<4?-1:1,j=k%4,x=side*(.42+(j>>1)*.36),up=j&1?1:-1,y=Y+up*(.04+b*.4),xx=x+(c-.5)*.13,cell=fr((y-Y)*30)<.15||abs(fr((xx-x)*16)-.5)<.05;return set(o,xx,y,cell?.15:.38,1,1)}
+ if(f<.7){const y=Y+(a-.5)*.4;return set(o,(b-.5)*.09,y,.45,0,1)}
+ if(f<.78)return set(o,(a-.5)*.4,Y+.13+(b-.5)*.07,.4,0,1);
+ if(f<.84){const side=c<.5?-1:1;return set(o,side*.2+(a-.5)*.02,Y-.25+b*.2,.35,0,1)}
+ if(f<.96){const t=PI/2+(a-.5)*1.3,r=2.3;return set(o,cos(t)*r,-2.85+sin(t)*r-b*b*.08,(b<.15?.55:.12*(1-b)),b<.15?2:5,1.1)}
+ return set(o,(a*2-1)*AX,(b*.9+.1)*AY,.25*pow(c,6),0,.6)},
+burj(f,a,b,c,d,o){
+ if(f<.32){const side=c<.5?-1:1,y=-.66+a*1.46,w=burjW(y);return set(o,side*w+(b-.5)*.01,y,.55,0,1)}
+ if(f<.62){const y=-.66+a*1.26,w=burjW(y),u=b*2-1,fl=fr((y+.66)*48)<.15;return set(o,u*w,y,fl?.18:.05,fl?2:5,.8)}
+ if(f<.68){const k=floor(a*8),y=E_BURJ[k*2+1][1];return set(o,(b*2-1)*burjW(y-.01),y,.5,1,.9)}
+ if(f<.74){const x=(a*2-1)*AX;return set(o,x,-.67,.3,11,1)}
+ if(f<.8)return blob(o,0,.8,.01,a,b,.7+.3*sin(T*4),7,1);
+ return bgE(a,b,c,d,o,.5)},
+nif(f,a,b,c,d,o){const p=fr(T*.12),flash=p>.8?exp(-(p-.8)*30):0,R=.62;
+ if(f<.12)return ring(o,0,0,R,a,b,.03,.35,0,1);
+ if(f<.5){const k=floor(a*24),v=E_BEAMS[k],s=b,on=p<.8,r=R*(1-s*(on?min(1,p*1.5):1));return set(o,v[0]*r,v[1]*r,on&&s<p*1.5?.4:.05,2,.9)}
+ if(f<.58)return disc(o,0,0,.035*(1-(p>.6&&p<.8?(p-.6)*3:0)),a,b,.8,8,1);
+ if(f<.78){const t=a*TAU,r=sqrt(b)*(.05+flash*.5);return set(o,cos(t)*r,sin(t)*r,flash*.9,8,1.2)}
+ if(f<.82){const k=floor(a*24),v=E_BEAMS[k];return blob(o,v[0]*R*1.05,v[1]*R*1.05,.01,b,c,.6,2,.8)}
+ return bgE(a,b,c,d,o,.5)}
+};
+
+
+/* ---------- layout ---------- */
+const hud=document.querySelector(".hud");
+function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;
+ if(W>=1100&&H>=760){const x0=W*.5,avail=H-100-90;tu=Math.min((W-x0)*.42,avail*.5);tcx=x0+(W-x0)/2;tcy=100+avail/2}
+ else{const top=W<600?96:110,bottom=Math.max(120,hud.offsetHeight-60),avail=Math.max(200,H-top-bottom);tu=Math.min(W*.44,avail*.5);tcx=W/2;tcy=top+avail/2}
+ if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
+function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
+
+/* ---------- frame ---------- */
+let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
+function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T=FREEZE!==null?FREEZE:T+dt*(reduce?.3:1);since+=dt;
+ u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=CFG.fade;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
+ for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
+  if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
+  const sz=base*PS[i]*(1+PB[i]*.6);ctx.globalAlpha=Math.min(1,PB[i]);ctx.drawImage(SPR[PC[i]],cx+PX[i]*u-sz,cy-PY[i]*u-sz,sz*2,sz*2)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- text, controls ---------- */
+const $=id=>document.getElementById(id),read=$("read"),rng=$("t"),LAST=S.length-1;
+rng.max=LAST;rng.setAttribute("aria-label",CFG.range);
+$("h_who").textContent=CFG.heads[0];$("h_how").textContent=CFG.heads[1];$("h_shift").textContent=CFG.heads[2];
+{const st=document.createElement("style");st.textContent=Object.keys(CFG.chips).map(k=>`.chip.${k}{color:${CFG.chips[k][1]}}`).join("");document.head.appendChild(st)}
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+$("ticks").innerHTML=ERAS.map((e,j)=>`<i data-i="${e[0]}" style="left:calc(${e[0]/LAST*100}% + ${9-e[0]/LAST*18}px)">${esc(TICK[j])}</i>`).join("");
+const hudObs=new ResizeObserver(layout);hudObs.observe(hud);addEventListener("resize",layout);layout();if(document.fonts)document.fonts.ready.then(fitTicks);
+$("castList").innerHTML=ERAS.map((e,j)=>{const end=j+1<ERAS.length?ERAS[j+1][0]:S.length;let h=`<h3>${esc(e[1])}</h3>`;for(let i=e[0];i<end;i++){const s=S[i];h+=`<a href="#${s.id}" data-i="${i}"><span class="y">${esc(s.y)}</span><span class="t">${esc(s.t)}</span><span class="w">${esc(s.who.split(/[;.]/)[0])}</span></a>`}return h}).join("");
+let swapT=0;
+function show(i){const s=S[i];
+ $("title").textContent=s.t;const ch=$("chip");ch.textContent=CFG.chips[s.chip][0];ch.className="chip "+s.chip;
+ $("meta").innerHTML=`<span>${esc(s.y)}</span><span>${esc(s.meta)}</span>`;
+ $("note").textContent=s.note;$("who").textContent=s.who;$("inst").textContent=s.how;$("shift").textContent=s.shift;$("drawn").textContent=s.drawn;
+ $("yr").textContent=s.y;$("ctr").innerHTML=`<span class="k">${esc(CFG.clock[0])}: </span>${esc(s.c1)}`;$("sz").innerHTML=`<span class="k">${esc(CFG.clock[1])}: </span>${esc(s.c2)}`;
+ $("count").textContent=(i+1)+" / "+S.length;
+ const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
+ document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
+ document.title=CFG.title+" — "+s.t}
+function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+ if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
+ chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
+rng.addEventListener("input",()=>go(+rng.value));
+$("prev").onclick=()=>go(cur-1);$("next").onclick=()=>go(cur+1);
+$("ticks").addEventListener("click",e=>{const t=e.target.closest("i");if(t)go(+t.dataset.i)});
+let playing=false,playClock=0;const PLAY=reduce?30:19;
+function setPlay(p){playing=p;$("play").textContent=p?"Pause":"Play";$("play").setAttribute("aria-pressed",p)}
+$("play").onclick=()=>{setPlay(!playing);if(playing&&cur===LAST)go(0)};
+setInterval(()=>{if(!playing)return;playClock+=.25;if(playClock>=PLAY){playClock=0;if(cur<LAST)go(cur+1);else setPlay(false)}},250);
+$("info").onclick=()=>{const on=read.classList.toggle("open");$("info").setAttribute("aria-pressed",on)};
+const cast=$("cast");function setCast(on){cast.classList.toggle("open",on);$("castBtn").setAttribute("aria-expanded",on)}
+$("castBtn").onclick=()=>setCast(!cast.classList.contains("open"));$("castX").onclick=()=>setCast(false);
+cast.addEventListener("click",e=>{const a=e.target.closest("a");if(!a)return;e.preventDefault();go(+a.dataset.i);if(innerWidth<700)setCast(false)});
+addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"&&e.key.startsWith("Arrow"))return;
+ if(e.key==="ArrowRight"){go(cur+1);e.preventDefault()}else if(e.key==="ArrowLeft"){go(cur-1);e.preventDefault()}
+ else if(e.key===" "&&e.target.tagName!=="BUTTON"){$("play").click();e.preventDefault()}else if(e.key==="m"||e.key==="M")$("snd").click();else if(e.key==="Escape")setCast(false)});
+function fromHash(){const id=location.hash.slice(1),i=S.findIndex(s=>s.id===id);if(i>=0)go(i,true)}
+addEventListener("hashchange",fromHash);
+
+/* ---------- sound: a slow drone that shifts with each age ---------- */
+let ac=null,master=null,oscs=[],sndOn=false;const ROOT=CFG.root;
+function rootOf(i){return ROOT[i%ROOT.length]*(i>=S.length*.66?1.5:i>=S.length*.33?1.25:1)}
+function tune(){if(!ac)return;const r=rootOf(cur);oscs.forEach(([o,m])=>o.frequency.setTargetAtTime(r*m,ac.currentTime,1.2))}
+function chime(){tune();if(!ac||!sndOn)return;try{const t0=ac.currentTime+.05,o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=rootOf(cur)*CFG.bell;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.05,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+3.5);g.gain.linearRampToValueAtTime(0,t0+3.55);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+3.6)}catch(e){}}
+$("snd").onclick=()=>{try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=0;const fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=CFG.cut;fl.Q.value=.6;fl.connect(master);master.connect(ac.destination);
+  CFG.voice.forEach(([m,v,ty])=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty;g.gain.value=v;o.connect(g);g.connect(fl);o.start();oscs.push([o,m])});
+  const l=ac.createOscillator(),lg=ac.createGain(),bg=ac.createGain();l.frequency.value=.06;lg.gain.value=.25;bg.gain.value=.75;l.connect(lg);lg.connect(bg.gain);fl.disconnect();fl.connect(bg);bg.connect(master);l.start();tune()}
+ sndOn=!sndOn;if(sndOn)ac.resume();master.gain.setTargetAtTime(sndOn?.16:0,ac.currentTime,sndOn?1.2:.3);$("snd").setAttribute("aria-pressed",sndOn)}catch(e){$("snd").textContent="No sound"}};
+
+const start=S.findIndex(s=>s.id===location.hash.slice(1));
+go(start>=0?start:0,true);
+if(!reduce&&FREEZE===null&&start<0)setTimeout(()=>{if(cur===0&&!playing)setPlay(true)},2500);
+
+}
+</script>
+</body>
+</html>
