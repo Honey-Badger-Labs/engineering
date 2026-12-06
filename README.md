@@ -18,3 +18,7 @@ A single static page with no build step: open `index.html` in a browser, or serv
 - Each stage has its own link, e.g. `#pantheon`, `#brooklyn`, `#nif`
 
 A companion to Astronomy, Religion and Technology. Made with AI (Claude), under human direction. Heights and dates are rounded; drawings are simplified.
+
+## Licence
+
+Code: PolyForm Noncommercial 1.0.0 ([LICENSE](LICENSE)). Text and content: all rights reserved ([LICENSE-CONTENT.md](LICENSE-CONTENT.md)).
