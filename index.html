@@ -266,13 +266,18 @@ function burjW(y){for(let i=1;i<E_BURJ.length;i++)if(y<=E_BURJ[i][1])return-E_BU
 const E_FISS=(()=>{const L=[];let seed=7;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};(function f(x,y,dep,ang){if(dep>5)return;const n=dep<2?3:2;for(let k=0;k<n;k++){const t=ang+(k-(n-1)/2)*1.4+(rn()-.5),l=.12+rn()*.08,x2=x+cos(t)*l,y2=y+sin(t)*l*.7;if(abs(x2)>.6||abs(y2)>.4)continue;L.push([x,y,x2,y2,dep]);f(x2,y2,dep+1,t)}})(0,-.02,0,0);return L})();
 const E_BEAMS=Array.from({length:24},(_,k)=>{const z=1-2*(k+.5)/24,th=k*2.39996;return[sqrt(1-z*z)*cos(th),z]});
 
+const BL="#d4ecff",BL2="rgba(127,214,255,.55)",BLF="rgba(127,214,255,.06)";
+function ln(g,x1,y1,x2,y2){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2)}
+function bp(g,px,w,glow){stk(g,BL,w||1.3,px,glow===undefined?5:glow)}
+const AR={x0:-.75,y0:-.45,x1:.62,y1:.36,R:.13};
+const QN={hill:x=>x<-.4?-.1+(-.4-x)*.4:x<.6?-.1-(x+.4)*.45:-.55,TY:x=>-.4-(x+1.25)*.0811};
+const ZZ=(()=>{const WL=-.38,Rr=Math.hypot(.92,.5),cyA=WL+.5-Rr;return{WL,Rr,cyA,ah:x=>cyA+sqrt(max(0,Rr*Rr-x*x)),sp:[[-.68,.12],[-.4,.09],[.4,.09],[.68,.12]]}})();
+function wpj(X,Y,Z){return[X*.82+Z*.55-.05,Y+Z*.3-X*.1+.02*sin(T*1.3)]}
 const SH={
 jericho(f,a,b,c,d,o){const X=-.12,R=.3,Y0=-.62,Hh=.62;
- if(f<.4){const y=Y0+b*Hh,u=a*2-1,x=X+u*R,stone=.5+.5*sin(u*14+floor(y*22)*1.7)*sin(y*70),cyl=.35+.65*sqrt(1-u*u);return set(o,x,y,(.08+.16*stone)*cyl*(abs(u)>.94?2:1),11,1)}
- if(f<.62){const s=a*22,k=floor(s),t=fr(s),x0=X+R*.6-k/22*R*1.2,y0=Y0+.02+k/22*(Hh-.05),st=(Hh-.05)/22;return t<.5?set(o,x0,y0+t*2*st+(b-.5)*.006,.7,0,.75):set(o,x0-(t-.5)*2*R*1.2/22,y0+st,.7,0,.75)}
- if(f<.72)return set(o,X-R-.02-(a*.9),Y0+b*.32,.14+.1*sin(a*60)*sin(b*30),11,1);
- if(f<.78){const x=(a*2-1)*AX;return set(o,x,Y0-.01,.3,2,1)}
- if(f<.82){const t=a*PI;return set(o,X+cos(t)*R,Y0+Hh+sin(t)*.03,.5,2,1)}
+ if(f<.42){const y=Y0+b*Hh,u=a*2-1,x=X+u*R,stone=.5+.5*sin(u*14+floor(y*22)*1.7)*sin(y*70),cyl=.35+.65*sqrt(1-u*u);return set(o,x,y,(.05+.1*stone)*cyl,11,1)}
+ if(f<.5)return set(o,X-R-.02-(a*.9),Y0+b*.32,.08+.06*sin(a*60)*sin(b*30),11,1);
+ if(f<.56){const s=fr(a+T*.05),k=floor(s*22),x0=X+R*.6-k/22*R*1.2,y0=Y0+.02+k/22*(Hh-.05);return blob(o,x0-.02,y0+.03,.008,b,c,.25,8,.7)}
  return bgE(a,b,c,d,o)},
 wheel(f,a,b,c,d,o){const X=0,Y=.02,R=.5,rot=-T*.5,P=(x,y,br,col,s)=>set(o,X+x*cos(rot)-y*sin(rot),Y+x*sin(rot)+y*cos(rot),br,col,s);
  if(f<.5){const t=a*TAU,r=sqrt(b)*R,x=cos(t)*r,y=sin(t)*r,grain=.5+.5*sin(y*60+sin(x*8)*3),joint=abs(y)<.008;if(abs(x)<.06&&abs(y)<.06)return P(x,y,0,11,1);return P(x,y,joint?.6:.12+.14*grain,11,1)}
@@ -290,24 +295,18 @@ pyramid(f,a,b,c,d,o){const Y0=-.58,Hh=.95,Wd=.95;
  if(f<.78){const x=(a*2-1)*AX;return set(o,x,Y0-.005,.28,2,1)}
  if(f<.82)return disc(o,-.85,.62,.07,a,b,.6,8,1);
  return bgE(a,b,c,d,o)},
-qanat(f,a,b,c,d,o){const hill=x=>x<-.4?-.1+(-.4-x)*.4:x<.6?-.1-(x+.4)*.45:-.55,TY=x=>-.4-(x+1.25)*.0811;
- if(f<.18){const x=-1.4+a*2.8;return set(o,x,hill(x)+(b-.5)*.01,.4,11,1)}
- if(f<.32){const x=-1.4+a*2.8,y=hill(x)-b*(hill(x)+AY);return set(o,x,y,.035,4,1)}
- if(f<.4){const x=-1.4+a*.8;return set(o,x,-.43+(b-.5)*.012,.3,5,1)}
- if(f<.52){const x=-1.25+a*1.85;return set(o,x,TY(x)+(b-.5)*.02,.45,0,1)}
- if(f<.62){const k=floor(a*10),x=-1.15+k*.16,y=TY(x)+b*(hill(x)-TY(x));return set(o,x+(c-.5)*.008,y,.22,0,.7)}
- if(f<.67){const k=floor(a*10),x=-1.15+k*.16;return blob(o,x,hill(x)+.015,.014,b,c,.4,11,.9)}
- if(f<.82){const s=fr(c+T*.08),x=-1.25+s*1.85;return set(o,x,TY(x)+.005+(b-.5)*.008,.7,2,.8)}
- if(f<.9){const k=floor(a*7),x=.7+k*.09+(b-.5)*.02,y=-.55+c*.12*(1-abs(b-.5)*2);return set(o,x,y,.35,9,.9)}
+qanat(f,a,b,c,d,o){const{hill,TY}=QN;
+ if(f<.18){const s=fr(c+T*.08),x=-1.25+s*1.85;return set(o,x,TY(x)+.004+(b-.5)*.008,.75,2,.8)}
+ if(f<.28){const x=-1.4+a*.8;return set(o,x,-.43+(b-.5)*.01,.25+.15*sin(x*30+T*2),5,.9)}
+ if(f<.34){const s=fr(c*.3+T*.1),x=.6+s*.15;return set(o,x+(a-.5)*.02,-.55-s*.02,.6,2,.8)}
+ if(f<.44){const k=floor(a*7),x=.78+k*.08+(b-.5)*.02,y=-.55+c*.1*(1-abs(b-.5)*2);return set(o,x,y,.35,9,.9)}
+ if(f<.5){const x=-1.4+a*2.8,y=QN.hill(x)-b*.04;return set(o,x,y,.04,4,1.2)}
  return bgE(a,b,c,d,o,.7)},
-archimedes(f,a,b,c,d,o){const x0=-.75,y0=-.45,x1=.65,y1=.38,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,R=.13,rot=T*1.2;
- if(f<.2){const s=a,side=c<.5?-1:1;return set(o,x0+ux*s*L+nx*R*side,y0+uy*s*L+ny*R*side,.4,0,1)}
- if(f<.5){const s=a,t=s*L/.18*TAU-rot,v=sin(t)*R,front=cos(t);return set(o,x0+ux*s*L+nx*v,y0+uy*s*L+ny*v,front>0?.55:.12,front>0?2:5,1)}
- if(f<.64){const p=fr(c-T*.12),s=p,t=s*L/.18*TAU-rot,v=sin(t)*R*.6-R*.4;return set(o,x0+ux*s*L+nx*v,y0+uy*s*L+ny*v,.6,2,.7)}
- if(f<.74)return set(o,x0-.45+a*.6,y0-.08-b*.12,.18+.08*sin(a*30+T*2),5,1);
- if(f<.8)return set(o,x1-.05+a*.55,y1+.02-b*.08,.2,5,1);
- if(f<.86){const s=b;return set(o,x1+.45+s*.1,y1-.06-s*.3,.5*(1-s),2,.8)}
- if(f<.9){const t=a*TAU;return set(o,x1+ux*.02+cos(t)*.06,y1+uy*.02+sin(t)*.06,.5,11,1)}
+archimedes(f,a,b,c,d,o){const{x0,y0,x1,y1,R}=AR,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,rot=T*1.2;
+ if(f<.3){const p=fr(c-T*.12),t=p*L/.18*TAU-rot,v=-R*.55+sin(t)*R*.25;return set(o,x0+ux*p*L+nx*v,y0+uy*p*L+ny*v,.55,2,.75)}
+ if(f<.44){const x=-1.25+a*.62;return set(o,x,-.52+.012*sin(x*20+T*2)-b*.08,.16+.1*b,5,1)}
+ if(f<.5){const x=.62+a*.55;return set(o,x,.32+.008*sin(x*20+T*2)-b*.05,.2,5,1)}
+ if(f<.6){const s=b;return set(o,x1+.06+s*.08+G(a,c)*.008,y1-.02-s*.28,.6*(1-s*.5),2,.7)}
  return bgE(a,b,c,d,o)},
 pantheon(f,a,b,c,d,o){const X=0,R=.5,Yd=-.1,Y0=-.6,oc=.05;
  if(f<.3){const t=a*PI,r=R+b*(.06+.12*(1-sin(t))*.6);if(abs(t-PI/2)<oc*2.2&&r<R+.08)return set(o,X+cos(t)*r,Yd+sin(t)*r,0,0,1);return set(o,X+cos(t)*r,Yd+sin(t)*r,.4,0,1)}
@@ -318,22 +317,14 @@ pantheon(f,a,b,c,d,o){const X=0,R=.5,Yd=-.1,Y0=-.6,oc=.05;
  if(f<.8){const s=b,sx=X+(a-.5)*oc*2,sy=Yd+R,ex=X+.3+(a-.5)*.1,ey=Y0;return set(o,sx+(ex-sx)*s,sy+(ey-sy)*s,.18,8,1.2)}
  if(f<.84)return blob(o,X+.3,Y0+.01,.04,a,b,.6,8,1);
  return bgE(a,b,c,d,o,.7)},
-hagia(f,a,b,c,d,o){const Y=.16,R=.34;
- if(f<.24){const t=a*PI;return set(o,cos(t)*R,Y+.07+sin(t)*R*.78+(b-.5)*.012,.5,0,1)}
- if(f<.34){const k=floor(a*40),t=(k+.5)/40*PI;return set(o,cos(t)*R,Y+b*.07,c<.6?.75:.1,c<.6?8:0,.8)}
- if(f<.5){const side=c<.5?-1:1,t=a*PI/2;return set(o,side*(R+sin(t)*.3),Y-.16+cos(t)*.23+(b-.5)*.01,.4,0,1)}
- if(f<.6){const side=c<.5?-1:1;return set(o,side*(R+.3+a*.32),-.1+(b-.5)*.012,.35,0,1)}
- if(f<.78){const y=-.62+b*(.52),x=(a*2-1)*.96,win=fr(x*5)<.3&&fr((y+.62)*5)<.4&&y<-.2;return set(o,x,y,win?.3:.06,win?8:11,1)}
- if(f<.82)return set(o,(a*2-1)*R,Y+(b-.5)*.01,.4,0,1);
- if(f<.88){const s=b,k=floor(a*8),t=(k+.5)/8*PI;return set(o,cos(t)*R*(1-s*.9),Y+.03-s*.62,.1*(1-s),8,1.2)}
- if(f<.92){const x=(a*2-1)*AX;return set(o,x,-.63,.3,2,1)}
+hagia(f,a,b,c,d,o){
+ if(f<.2){const k=floor(a*40),t=(k+.5)/40*PI;return blob(o,cos(t)*.34,.215,.012,b,c,.55+.3*sin(T*2+k),8,.8)}
+ if(f<.32){const k=floor(a*6),x=-.8+k*.32,y=-.38;return blob(o,x,y,.025,b,c,.4,8,1)}
+ if(f<.42){const s=b,k=floor(a*8),t=(k+.5)/8*PI;return set(o,cos(t)*.32*(1-s*.9),.2-s*.75,.09*(1-s),8,1.3)}
  return bgE(a,b,c,d,o,.7)},
-zhaozhou(f,a,b,c,d,o){const WL=-.38,R=.95,Yc=-.92+0,spanH=.5,arch=x=>{const cy=WL-.5,r=Math.hypot(.92,spanH+.5-.5);return cy+sqrt(max(0,r*r-x*x))},Rr=Math.hypot(.92,.5),cyA=WL+.5-Rr,ah=x=>cyA+sqrt(max(0,Rr*Rr-x*x)),refl=d<.3,M=(x,y,br,col)=>set(o,x+(refl?.01*sin(T*1.3+y*40):0),refl?WL-(y-WL)*.9:y,refl?br*.3:br,col,1);
- if(f<.3){const x=(a*2-1)*.92,y=ah(x)+b*.06;return M(x,y,.5,0)}
- if(f<.46){const x=(a*2-1)*1.15,top=WL+.62+.03*(1-(x/1.15)**2),y=max(x<-.92||x>.92?WL:ah(x)+.06,WL)+(c)*(top-max(x<-.92||x>.92?WL:ah(x)+.06,WL));const sp=[[-.68,.12],[-.4,.09],[.4,.09],[.68,.12]];for(const q of sp){const dx=x-q[0];if(abs(dx)<q[1]&&y<top-.06&&y>ah(q[0])+.06&&(dx*dx/(q[1]*q[1])+((y-(ah(q[0])+.06))/(q[1]*1.6))**2)<1)return M(x,y,0,11)}return M(x,y,.16,11)}
- if(f<.6){const k=floor(a*4),q=[[-.68,.12],[-.4,.09],[.4,.09],[.68,.12]][k],t=b*PI,y0=ah(q[0])+.06;return M(q[0]+cos(t)*q[1],y0+sin(t)*q[1]*1.6,.5,0)}
- if(f<.68){const x=(a*2-1)*1.2;return M(x,WL+.62+.03*(1-(x/1.2)**2)+(b-.5)*.012,.55,0)}
- if(f<.82){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.6,.05+.03*sin(x*10+T),5,1)}
+zhaozhou(f,a,b,c,d,o){const{WL}=ZZ;
+ if(f<.3){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.6,.05+.04*sin(x*10+T+b*20),5,1)}
+ if(f<.44){const x=(a*2-1)*.9,y=ZZ.ah(x)+.01+b*.05;return set(o,x,y,.08,11,1)}
  return bgE(a,b,c,d,o,.7)},
 jazari(f,a,b,c,d,o){const g1=[-.25,.08,.32,24],g2=[.22,.3,.16,12],rot=T*.4;
  const gear=(g,sp,ph)=>{const t=a*TAU,n=g[3],tooth=fr((t+sp)/TAU*n)<.5?.035:0;if(c<.6)return set(o,g[0]+cos(t)*(g[2]+tooth+(b-.5)*.01),g[1]+sin(t)*(g[2]+tooth),.55,1,.9);if(c<.85){const k=floor(b*6),tt=k/6*TAU+sp,s=d;return set(o,g[0]+cos(tt)*g[2]*s,g[1]+sin(tt)*g[2]*s,.35,1,.9)}return blob(o,g[0],g[1],.02,b,d,.7,8,1)};
@@ -343,16 +334,10 @@ jazari(f,a,b,c,d,o){const g1=[-.25,.08,.32,24],g2=[.22,.3,.16,12],rot=T*.4;
   const bk=fr(s*14)<.25;return set(o,x+(b-.5)*.01,y,bk?.6:.15,bk?2:0,bk?1.2:.8)}
  if(f<.88){const x=(a*2-1)*AX;return set(o,x,-.62-b*.25,.08+.05*sin(x*9+T*2),5,1)}
  return bgE(a,b,c,d,o,.7)},
-gothic(f,a,b,c,d,o){const sd=c<.5?-1:1,TOP=.2;
- if(f<.18){const t=PI-a*PI/3;return set(o,sd*-(.25+cos(t)*.5)*-1*-1+0*sd,TOP+sin(t)*.5,.55,0,1)}
- if(f<.3)return set(o,sd*.25+(b-.5)*.05,-.62+a*(TOP+.62),.45,0,1);
- if(f<.38){const x=sd*(.25+a*.37);return set(o,x,.0-.2*a+(b-.5)*.01,.35,0,1)}
- if(f<.48)return set(o,sd*.62+(b-.5)*.07,-.62+a*.92,.45,0,1);
- if(f<.52){const s=a;return set(o,sd*.62+(1-s)*.035*(b-.5)*2,.3+s*.14,.5,0,.9)}
- if(f<.64){const s=a,cx_=sd*.47,cy_=.32,x=(1-s)*(1-s)*sd*.25+2*(1-s)*s*cx_+s*s*sd*.62,y=(1-s)*(1-s)*.12+2*(1-s)*s*cy_+s*s*.18;return set(o,x,y+(b-.5)*.015,.45,0,1)}
- if(f<.8){const s=fr(b+T*.22);let x,y;if(s<.4){const q=s/.4,cx_=sd*.47;x=(1-q)*(1-q)*sd*.25+2*(1-q)*q*cx_+q*q*sd*.62;y=(1-q)*(1-q)*.12+2*(1-q)*q*.32+q*q*.18}else{x=sd*.62;y=.18-(s-.4)/.6*.8}return set(o,x,y,.8,4,.8)}
- if(f<.86){const x=(a*2-1)*.25,t=Math.acos(min(1,(.25-abs(x))/.5));return set(o,x,TOP+.433+.15-abs(x)*.6,.4,0,1)}
- if(f<.9){const x=(a*2-1)*AX;return set(o,x,-.63,.3,2,1)}
+gothic(f,a,b,c,d,o){const sd=c<.5?-1:1;
+ if(f<.3){const s=fr(b+T*.22);let x,y;if(s<.45){const q=s/.45;x=(1-q)*(1-q)*sd*.26+2*(1-q)*q*sd*.5+q*q*sd*.77;y=(1-q)*(1-q)*.44+2*(1-q)*q*.42+q*q*.27}else{x=sd*.77;y=.27-(s-.45)/.55*.89}return set(o,x+(a-.5)*.012,y,.85,4,.8)}
+ if(f<.42){const s=fr(b+T*.15);let x,y;if(s<.6){const t=(s/.6)*PI/3;x=sd*(.44*cos(t)-.22);y=.2+.44*sin(t)}else{x=sd*.22;y=.2-(s-.6)/.4*.82}return set(o,-x,y,.6,11,.8)}
+ if(f<.5)return set(o,sd*.41+(a-.5)*.08,-.42+b*.2,.2,8,1.1);
  return bgE(a,b,c,d,o,.7)},
 florence(f,a,b,c,d,o){const Y0=-.22,R=.55,Hh=.62,prof=s=>{const t=s*PI/2;return[R*(1-.0)*cos(t)*(1-.0),Hh*sin(t)]};
  if(f<.3){const k=floor(c*5),u=[-1,-.55,0,.55,1][k],s=a,p=prof(s);return set(o,u*p[0]*(k===2?.02:1),Y0+p[1],k===2||abs(u)===1?.55:.4,0,1)}
@@ -382,17 +367,11 @@ ironbridge(f,a,b,c,d,o){const WL=-.32,R=.62,refl=d<.3,M=(x,y,br,col)=>set(o,x+(r
  if(f<.86){const side=c<.5?-1:1;return M(side*(R+.12+a*.4),WL+b*(R+.03),.15,11)}
  if(f<.94){const x=(a*2-1)*AX;return set(o,x,WL-.02-b*.6,.05+.03*sin(x*10+T),5,1)}
  return bgE(a,b,c,d,o,.6)},
-rocket(f,a,b,c,d,o){const RY=-.5,sh=fr(T*.08)*0;
- if(f<.08){const x=(a*2-1)*AX;return set(o,x,RY+(c<.5?0:.03),.4,0,1)}
- if(f<.12){const k=floor(a*40),x=-AX+((k+fr(-T*.4))/40)*2*AX;return box(o,x-.01,RY-.03,x+.01,RY,b,c,.2,11,1)}
- const wh=(x,y,r,rot)=>{if(c<.6)return ring(o,x,y,r,a,b,.012,.6,0,1);const k=floor(b*12),t=k/12*TAU+rot;return seg(o,x,y,x+cos(t)*r,y+sin(t)*r,d,.4,0)};
- if(f<.32)return wh(.05,RY+.25,.25,-T*1.6);
- if(f<.42)return wh(-.55,RY+.12,.12,-T*3.3);
- if(f<.58){const x=-.6+a*.75,y=RY+.2+b*.15+(x+.6)*.18;return set(o,x,y,.3,11,1)}
- if(f<.64)return box(o,.18,RY+.38,.24,RY+.78,a,b,.45,0,1);
- if(f<.78){const s=fr(c+T*.3),x=.21-s*.7+G(a,b)*.03*(1+s*4),y=RY+.8+s*.45+G2(a,b)*.02*(1+s*3);return set(o,x,y,.3*(1-s),0,1.3)}
- if(f<.84)return seg(o,-.1,RY+.32,.05,RY+.25,a,.5,4,0);
- if(f<.9)return box(o,-.75,RY+.18,-.6,RY+.36,a,b,.25,1,1);
+rocket(f,a,b,c,d,o){const RY=-.5;
+ if(f<.3){const s=fr(c+T*.3),x=.19-s*.8+G(a,b)*.03*(1+s*4),y=.64+s*.4+G2(a,b)*.02*(1+s*3);return set(o,x,y,.32*(1-s),0,1.3)}
+ if(f<.4){const k=floor(a*40),x=-AX+((k+fr(-T*.4))/40)*2*AX;return box(o,x-.012,RY-.035,x+.012,RY-.005,b,c,.18,11,1)}
+ if(f<.48){const s=fr(c+T*.6),x=-.32-s*.25+G(a,b)*.02*(1+s*3),y=-.2-s*.05;return set(o,x,y,.25*(1-s),0,1.1)}
+ if(f<.54)return blob(o,-.58,-.08,.06,a,b,.35+.2*sin(T*9),4,1);
  return bgE(a,b,c,d,o,.6)},
 brooklyn(f,a,b,c,d,o){const D=-.22,TX=.5,TT=.45,sag=x=>D+.04+ (TT-.04)*((abs(x)-0)/TX)**2;
  if(f<.26){const side=c<.5?-1:1,x=side*TX+(a-.5)*.12,y=-.62+b*(TT+.62+.05);const arch=abs(x-side*TX)<.035&&y>D+.05&&y<.3+.04*(1-((x-side*TX)/.035)**2);return set(o,x,y,arch?0:.4,0,1)}
@@ -418,30 +397,19 @@ grid(f,a,b,c,d,o){const tw=[[-.8,.35],[-.35,.28],[.08,.22],[.48,.17],[.85,.13]],
  if(f<.86){const k=floor(a*40),x=1.02+H1(k,1)*.3,y=G0+H1(k,2)*.3;return blob(o,x,y,.006,b,c,.4+.4*sin(T*3+k),8,.8)}
  if(f<.9){const x=(a*2-1)*AX;return set(o,x,G0,.3,2,1)}
  return bgE(a,b,c,d,o,.6)},
-wright(f,a,b,c,d,o){const bob=.02*sin(T*1.3);
- if(f<.3){const k=c<.5?0:1,y=.08+k*.18+bob;return set(o,-.75+a*1.5,y+(b-.5)*.015+.01*sin(a*PI),.55,0,1)}
- if(f<.42){const k=floor(a*8),x=-.7+k*.2,y=.08+b*.18+bob;return set(o,x,y,.4,0,.8)}
- if(f<.48){const y=.03+bob+(b-.5)*.01;return set(o,-.92+a*.25,y,.45,0,1)}
- if(f<.52)return seg(o,-.92,.03+bob,-.7,.12+bob,a,.3,0,0);
- if(f<.6){const side=c<.5?-1:1,t=a*TAU,ph=T*30;return set(o,.5+side*.18+cos(t)*.01,.17+bob+sin(t)*.09*abs(cos(ph+side)),.5,2,.8)}
- if(f<.64)return box(o,.72,.06+bob,.78,.3+bob,a,b,.4,0,1);
- if(f<.86){const y=(b*2-1)*.7,x0=fr(c+T*.25)*2.6-1.3,over=abs(y-.17)<.18;const dy=over?(y>.17?.04:-.02)*exp(-((x0)**2)*3):0;return set(o,x0,y+dy,.1,5,.9)}
- if(f<.9){const x=(a*2-1)*AX;return set(o,x,-.58+.04*sin(x*3),.25,11,1)}
+wright(f,a,b,c,d,o){
+ if(f<.5){const k=floor(c*24),y=-.5+k*.05+(H1(k,1)-.5)*.03,s=fr(a+T*.35+H1(k,2)),x=1.3-s*2.6;const near=abs(y-.12)<.25&&abs(x-.05)<.75;return set(o,x,y+(near?(y>.12?.05:-.03)*exp(-((x-.05)**2)*4):0),near?.14:.07,5,.8)}
+ if(f<.62){const side=c<.5?-1:1,t=a*TAU,ph=T*25,P=wpj(side*.32,.1,-.16);return set(o,P[0]+cos(t)*.025*abs(cos(ph)),P[1]+sin(t)*.13,.22,2,.8)}
+ if(f<.7){const x=(a*2-1)*AX;return set(o,x,-.6+.05*sin(x*2.2)-b*.08,.12,11,1)}
  return bgE(a,b,c,d,o,.5)},
-hoover(f,a,b,c,d,o){const crest=.32,base=-.6,w=y=>.18+(y-base)*.55;
- if(f<.42){const y=base+b*(crest-base),ww=w(y),u=a*2-1,lift=(y-base)/(crest-base);return set(o,u*ww,y-.1*(1-u*u)*lift*0-.06*(1-u*u),(.14+.14*abs(u))*(fr((y-base)*12)<.1?2:1),0,1)}
- if(f<.58){const y=base+b*1.05,yy=min(y,crest),x=(c<.5?-1:1)*(w(yy)+a*.7);return set(o,x,y,.08+.1*sin(y*25+a*11),4,1)}
- if(f<.66){const x=(a*2-1)*(w(crest)+.4),y=crest+.02+b*.1;return set(o,x,y,.1+.06*sin(x*10+T),5,1)}
- if(f<.7){const u=a*2-1;return set(o,u*w(crest),crest-.06*(1-u*u)+(b-.5)*.015,.65,0,1)}
- if(f<.82){const k=floor(c*4),s=fr(b+T*.6),x=(k-1.5)*.08+G(a,d)*.015*(1+s*3),y=base-.02-s*.22;return set(o,x,y,.45*(1-s),2,1)}
- if(f<.88){const k=floor(c*2),side=k?1:-1;return box(o,side*.32-.06,crest+.0,side*.32+.06,crest+.14,a,b,.35,0,1)}
+hoover(f,a,b,c,d,o){
+ if(f<.26){const k=floor(c*7),y=-.55+k*.12,w=.22+(y+.6)*.55,s=fr(a+T*.12*(k%2?1:-1)),x=(s*2-1)*w;return set(o,x,y-.05*(1-(x/w)**2)+.0,.5*(fr(s*6)<.15?1:.25),2,.7)}
+ if(f<.42){const x=(a*2-1)*.95,y=.31+b*.1;return set(o,x,y,.12+.08*sin(x*12+T*1.5+b*9),5,1)}
+ if(f<.54){const k=floor(c*4),s=fr(b+T*.6),x=(k-1.5)*.1+G(a,d)*.015*(1+s*3),y=-.68-s*.2;return set(o,x,y,.45*(1-s),2,1)}
  return bgE(a,b,c,d,o,.5)},
 pile(f,a,b,c,d,o){
- if(f<.42){const t=a*TAU,r=sqrt(b),x=cos(t)*r*.72,y=sin(t)*r*.48,row=floor((y+.5)*16),bx=fr(x*6+(row%2)*.5);return set(o,x,y,(abs(bx-.5)>.44||fr((y+.5)*16)<.1)?.3:.07,bx<.12&&row%3===0?1:0,1)}
- if(f<.47)return ring(o,0,0,1,a,b,0,0,0);
- if(f<.85){const L=E_FISS,p=fr(T*.15),e=L[floor(a*L.length)],on=p*6>e[4],s=b;if(!on)return set(o,e[0],e[1],0,4,1);const head=min(1,p*6-e[4]);return seg(o,e[0],e[1],e[2],e[3],s*head,.85,e[4]<2?8:4,0)}
- if(f<.9){const t=a*TAU;return set(o,cos(t)*.74,sin(t)*.5,.25,2,1)}
- if(f<.94)return seg(o,.74,.05,1.1,.05,a,.45,5,(b-.5)*.03);
+ if(f<.6){const L=E_FISS,p=fr(T*.15),e=L[floor(a*L.length)],on=p*6>e[4],s=b;if(!on)return set(o,e[0],e[1],0,4,1);const head=min(1,p*6-e[4]);return seg(o,e[0],e[1],e[2],e[3],s*head,.9,e[4]<2?8:4,0)}
+ if(f<.7){const L=E_FISS,p=fr(T*.15),e=L[floor(a*L.length)],on=p*6>e[4]+1;return blob(o,e[2],e[3],.018,b,c,on?.8:0,8,1)}
  return bgE(a,b,c,d,o,.6)},
 container(f,a,b,c,d,o){const WL=-.38,deck=-.22,cols=[7,5,9,11,2,1];
  if(f<.18){const x=-1+a*2,bow=x>.75?(x-.75)*.6:0,y=WL-.12+b*(deck-WL+.12)+bow*b;return set(o,x,y,(b<.1||b>.9)?.55:.12,0,1)}
@@ -492,6 +460,100 @@ nif(f,a,b,c,d,o){const p=fr(T*.12),flash=p>.8?exp(-(p-.8)*30):0,R=.62;
  return bgE(a,b,c,d,o,.5)}
 };
 
+const INK={
+
+jericho(g,px){const X=-.12,R=.3,Y0=-.62,Hh=.62;
+ pl(g,[[X-R,Y0],[X-R*.97,Y0+Hh],[X+R*.97,Y0+Hh],[X+R,Y0]]);fil(g,"rgba(232,181,99,.07)");bp(g,px,1.4);
+ g.beginPath();g.ellipse(X,Y0+Hh,R*.97,.035,0,0,TAU);bp(g,px,1);
+ for(let r=1;r<9;r++){const y=Y0+r*Hh/9;ln(g,X-R*.99,y,X+R*.99,y);stk(g,"rgba(212,236,255,.18)",.8,px)}
+ const P=[];for(let k=0;k<=22;k++){const x=X+R*.6-k/22*R*1.2,y=Y0+.02+k/22*(Hh-.05),st=(Hh-.05)/22;P.push([x,y],[x,y+st])}pl(g,P);stk(g,"#ffe36a",1.4,px,6);
+ pl(g,[[X-R,Y0],[X-R-.95,Y0],[X-R-.95,Y0+.3],[X-R,Y0+.32]]);fil(g,"rgba(232,181,99,.05)");bp(g,px,1.1);
+ ln(g,-1.5,Y0,1.5,Y0);stk(g,BL2,1,px)},
+qanat(g,px){const{hill,TY}=QN,P=[];for(let i=0;i<=70;i++){const x=-1.05+i/70*2.5;P.push([x,hill(x)])}
+ pl(g,P.concat([[1.45,-.9],[-1.05,-.9]]),true);fil(g,"rgba(242,115,74,.012)");pl(g,P);stk(g,"#f2c79a",1.4,px,4);
+ g.setLineDash([.03,.025]);ln(g,-1.05,-.43,-.6,-.43);stk(g,"#5b8cff",1.1,px);g.setLineDash([]);
+ ln(g,-1.05,TY(-1.05)+.018,.6,TY(.6)+.018);bp(g,px,1.1);ln(g,-1.05,TY(-1.05)-.018,.6,TY(.6)-.018);bp(g,px,1.1);
+ for(let k=0;k<9;k++){const x=-.95+k*.17,yt=TY(x)+.018,yh=hill(x);ln(g,x-.012,yt,x-.012,yh);bp(g,px,.9,2);ln(g,x+.012,yt,x+.012,yh);bp(g,px,.9,2);g.beginPath();g.ellipse(x,yh,.05,.022,0,0,PI);stk(g,"#f2c79a",1,px)}
+ for(let k=0;k<3;k++){const x=.75+k*.18;pl(g,[[x,-.55],[x,-.45],[x+.06,-.4],[x+.12,-.45],[x+.12,-.55]]);stk(g,"#f2c79a",1,px)}},
+archimedes(g,px){const{x0,y0,x1,y1,R}=AR,L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,nx=-uy,ny=ux,ang=Math.atan2(uy,ux),rot=T*1.2;
+ const P=(s,v)=>[x0+ux*s*L+nx*v,y0+uy*s*L+ny*v];
+ pl(g,[P(0,R),P(1,R),P(1,-R),P(0,-R)],true);fil(g,BLF);
+ for(const pass of[0,1])for(let i=0;i<260;i++){const s1=i/260,s2=(i+1)/260,t1=s1*L/.18*TAU-rot,front=cos(t1)>0;if(front!==!!pass)continue;const a1=P(s1,sin(t1)*R),t2=s2*L/.18*TAU-rot,a2=P(s2,sin(t2)*R);ln(g,a1[0],a1[1],a2[0],a2[1]);stk(g,pass?BL:"rgba(127,214,255,.3)",pass?1.5:1,px,pass?5:0)}
+ ln(g,...P(0,R),...P(1,R));bp(g,px,1.4);ln(g,...P(0,-R),...P(1,-R));bp(g,px,1.4);
+ for(const s of[0,1]){const c=P(s,0);g.beginPath();g.ellipse(c[0],c[1],.035,R,ang,0,TAU);bp(g,px,1.2)}
+ ln(g,...P(1,0),x1+ux*.12,y1+uy*.12);bp(g,px,2);const hc=[x1+ux*.12,y1+uy*.12];ln(g,hc[0],hc[1],hc[0]+cos(rot)*.07,hc[1]+sin(rot)*.07);stk(g,"#ffe36a",2,px,6);
+ pl(g,[[-1.28,-.45],[-1.28,-.62],[-.6,-.62],[-.6,-.45]]);bp(g,px,1.2);pl(g,[[.58,.4],[.58,.26],[1.2,.26],[1.2,.4]]);bp(g,px,1.2);
+ const m=P(.55,-R);ln(g,m[0],m[1],m[0]-.08,-.62);bp(g,px,1.1);ln(g,m[0],m[1],m[0]+.12,-.62);bp(g,px,1.1);ln(g,-1.5,-.62,1.5,-.62);stk(g,BL2,1,px)},
+hagia(g,px){
+ g.beginPath();g.ellipse(0,.25,.34,.27,0,0,PI);fil(g,"rgba(232,181,99,.1)");bp(g,px,1.6,8);
+ ln(g,-.36,.18,.36,.18);bp(g,px,1.2);ln(g,-.36,.25,.36,.25);bp(g,px,1);
+ for(let k=0;k<40;k++){const t=(k+.5)/40*PI,x=cos(t)*.34;if(abs(x)>.33)continue;g.fillStyle="rgba(255,227,106,.7)";g.fillRect(x-.004,.19,.008,.05)}
+ for(const s of[-1,1]){g.beginPath();g.ellipse(s*.36,.1,.3,.2,0,s<0?PI/2:0,s<0?PI:PI/2);bp(g,px,1.4);g.beginPath();g.ellipse(s*.66,-.08,.16,.12,0,s<0?PI/2:0,s<0?PI:PI/2);bp(g,px,1.2);
+  rr(g,s<0?-.5:.38,-.62,.12,.86,.0);fil(g,BLF);bp(g,px,1.1)}
+ pl(g,[[-.98,-.62],[-.98,-.12],[-.82,-.08],[.82,-.08],[.98,-.12],[.98,-.62]]);fil(g,"rgba(127,214,255,.04)");bp(g,px,1.3);
+ for(let r=0;r<2;r++)for(let k=0;k<12;k++){const x=-.88+k*.16,y=-.5+r*.2;if(abs(x)<.52&&abs(x)>.36)continue;rr(g,x-.025,y,.05,.1,[.025,.025,0,0]);stk(g,BL2,1,px)}
+ ln(g,-1.5,-.62,1.5,-.62);stk(g,BL2,1,px)},
+zhaozhou(g,px){const{WL,ah,sp}=ZZ,draw=()=>{
+ const A=[],B=[];for(let i=0;i<=60;i++){const x=-.92+i/60*1.84;A.push([x,ah(x)]);B.push([x,ah(x)+.065])}
+ const deck=x=>WL+.62+.03*(1-(x/1.2)**2),D=[];for(let i=0;i<=60;i++){const x=-1.2+i/60*2.4;D.push([x,deck(x)])}
+ pl(g,D.concat([[1.2,WL],[.92,WL]]).concat(A.slice().reverse()).concat([[-.92,WL],[-1.2,WL]]),true);fil(g,"rgba(232,181,99,.015)");
+ pl(g,A);bp(g,px,1.5,6);pl(g,B);bp(g,px,1.1);pl(g,D);bp(g,px,1.4);
+ for(let i=0;i<=24;i++){const x=-1.15+i/24*2.3;ln(g,x,deck(x),x,deck(x)+.05);stk(g,BL2,1,px)}pl(g,D.map(([x,y])=>[x,y+.05]));stk(g,BL2,1,px);
+ for(const[x,r]of sp){const y0=ah(x)+.065;g.beginPath();g.ellipse(x,y0,r,r*1.6,0,0,PI);fil(g,"#050d17");bp(g,px,1.2)}
+ ln(g,-1.2,WL,-.92,WL);bp(g,px,1);ln(g,.92,WL,1.2,WL);bp(g,px,1)};
+ draw();g.save();g.globalAlpha*=.1;g.translate(0,2*WL);g.scale(1,-.9);g.translate(0,WL*.0);draw();g.restore();ln(g,-1.6,WL,1.6,WL);stk(g,"rgba(127,214,255,.35)",1,px)},
+gothic(g,px){
+ for(const s of[-1,1]){
+  pl(g,[[s*.22,-.62],[s*.22,.62],[s*.27,.62],[s*.27,-.62]]);fil(g,BLF);bp(g,px,1.4);
+  g.beginPath();g.arc(-s*.22,.2,.44,s<0?0:PI,s<0?PI/3:2*PI/3,s>0);bp(g,px,1.6,6);
+  pl(g,[[s*.27,.2],[s*.58,.04]]);bp(g,px,1.2);
+  {const A=[],a0=s*.27,b0=s*.56,w=.29,m=(a0+b0)/2;for(let i=0;i<=20;i++){const x=a0+(m-a0)*i/20;A.push([x,-.18+Math.sqrt(max(0,w*w-(x-b0)**2))])}for(let i=1;i<=20;i++){const x=m+(b0-m)*i/20;A.push([x,-.18+Math.sqrt(max(0,w*w-(x-a0)**2))])}pl(g,A);bp(g,px,1.1);ln(g,a0,-.62,a0,-.18);ln(g,b0,-.62,b0,-.18)}
+  pl(g,[[s*.56,-.62],[s*.56,.04],[s*.6,.04],[s*.6,-.62]]);fil(g,BLF);bp(g,px,1.2);
+  pl(g,[[s*.72,-.62],[s*.72,.3],[s*.77,.48],[s*.82,.3],[s*.82,-.62]]);fil(g,BLF);bp(g,px,1.3);
+  g.beginPath();g.moveTo(s*.27,.48);g.quadraticCurveTo(s*.52,.47,s*.72,.3);g.lineTo(s*.72,.2);g.quadraticCurveTo(s*.5,.27,s*.27,.36);g.closePath();fil(g,"rgba(127,214,255,.05)");bp(g,px,1.4,6);
+  const wx=s*.41;pl(g,[[wx-.05,-.45],[wx-.05,-.27],[wx,-.2],[wx+.05,-.27],[wx+.05,-.45]],true);fil(g,"rgba(255,227,106,.12)");stk(g,"#ffe36a",1.1,px,5);
+  const cx=s*.245;pl(g,[[cx-.012,.3],[cx-.012,.5],[cx,.54],[cx+.012,.5],[cx+.012,.3]]);stk(g,"#ffe36a",1,px,4)}
+ pl(g,[[-.32,.62],[0,.92],[.32,.62]],true);fil(g,BLF);bp(g,px,1.3);
+ ln(g,0,.92,0,1.02);bp(g,px,1);ln(g,-.03,.98,.03,.98);bp(g,px,1);
+ ln(g,-1.5,-.62,1.5,-.62);stk(g,BL2,1,px)},
+rocket(g,px){const RY=-.5,dr=-T*1.6;
+ ln(g,-1.6,RY,1.6,RY);bp(g,px,1.6);
+ const wheel=(x,y,r,a,n)=>{g.beginPath();g.arc(x,y,r,0,TAU);fil(g,"rgba(5,13,23,.85)");bp(g,px,1.8,6);g.beginPath();g.arc(x,y,r*.86,0,TAU);bp(g,px,.9,0);for(let k=0;k<n;k++){const t=a+k/n*TAU;ln(g,x,y,x+cos(t)*r*.86,y+sin(t)*r*.86);bp(g,px,.9,0)}g.beginPath();g.arc(x,y,.025,0,TAU);fil(g,BL)};
+ rr(g,-.5,-.1,.72,.2,.1);fil(g,"rgba(233,211,106,.14)");stk(g,"#ffe36a",1.5,px,6);
+ for(let k=1;k<5;k++){const x=-.5+k*.144;ln(g,x,-.1,x,.1);stk(g,"rgba(255,227,106,.35)",1,px)}
+ pl(g,[[.15,.1],[.15,.58],[.11,.66],[.27,.66],[.23,.58],[.23,.1]]);fil(g,"rgba(212,236,255,.1)");bp(g,px,1.4);
+ rr(g,-.72,-.3,.24,.42,[.08,.08,.0,.0]);fil(g,"rgba(233,211,106,.1)");stk(g,"#ffe36a",1.3,px,4);
+ wheel(.05,RY+.25,.25,dr,12);wheel(-.6,RY+.12,.12,dr*2.1,8);
+ const cp=[.05+cos(dr)*.15,RY+.25+sin(dr)*.15],cyl=[-.36,-.06];pl(g,[[-.46,.02],[-.26,-.14]]);bp(g,px,4,0);ln(g,cyl[0],cyl[1],cp[0],cp[1]);stk(g,"#f2734a",2,px,6);g.beginPath();g.arc(cp[0],cp[1],.02,0,TAU);fil(g,"#f2734a");
+ rr(g,-1.25,-.42,.42,.3,.03);fil(g,BLF);bp(g,px,1.2);g.beginPath();g.ellipse(-1.04,-.06,.18,.06,0,0,TAU);bp(g,px,1);wheel(-1.14,RY+.08,.08,dr*3,6);wheel(-.94,RY+.08,.08,dr*3,6)},
+wright(g,px){const P=(X,Y,Z)=>wpj(X,Y,Z),q=(pts)=>pts.map(p=>P(...p)),fab="rgba(236,226,200,.13)";
+ const wing=Y=>{pl(g,q([[-.9,Y,.09],[.9,Y,.09],[.9,Y,-.09],[-.9,Y,-.09]]),true);fil(g,fab);bp(g,px,1.4,5);for(let i=1;i<18;i++){const X=-.9+i*.1;const a=P(X,Y,.09),b=P(X,Y,-.09);ln(g,a[0],a[1],b[0],b[1]);stk(g,"rgba(212,236,255,.25)",.7,px)}};
+ for(const pr of[-1,1]){const c=P(pr*.32,.1,-.16);g.beginPath();g.ellipse(c[0],c[1],.03,.13,0,0,TAU);stk(g,"rgba(127,214,255,.25)",1,px)}
+ wing(0);
+ for(const X of[-.75,-.45,-.15,.15,.45,.75])for(const Z of[.09,-.09]){const a=P(X,0,Z),b=P(X,.2,Z);ln(g,a[0],a[1],b[0],b[1]);bp(g,px,1,2)}
+ wing(.2);
+ for(const Y of[.05,.13]){pl(g,q([[-.2,Y,.62],[.2,Y,.62],[.2,Y,.52],[-.2,Y,.52]]),true);fil(g,fab);bp(g,px,1.2,3)}
+ for(const X of[-.12,.12])for(const Y of[0,.2]){const a=P(X,Y,.09),b=P(X,.09,.55);ln(g,a[0],a[1],b[0],b[1]);bp(g,px,.9,0)}
+ for(const X of[-.05,.05]){pl(g,q([[X,0,-.42],[X,.2,-.42],[X,.2,-.52],[X,0,-.52]]),true);fil(g,fab);bp(g,px,1.1,3)}
+ for(const X of[-.12,.12])for(const Y of[0,.2]){const a=P(X,Y,-.09),b=P(X,.1,-.44);ln(g,a[0],a[1],b[0],b[1]);bp(g,px,.9,0)}
+ const pi=P(-.05,.02,0);g.beginPath();g.ellipse(pi[0],pi[1]+.015,.05,.018,-.2,0,TAU);fil(g,"#ffe36a");
+ for(const pr of[-1,1]){const c=P(pr*.32,.1,-.16),t=T*25*pr;ln(g,c[0]-.01*cos(t),c[1]-.13*sin(t),c[0]+.01*cos(t),c[1]+.13*sin(t));stk(g,"#ffe36a",2,px,6)}},
+hoover(g,px){const crest=.3,base=-.6,w=y=>.22+(y-base)*.55;
+ for(const s of[-1,1]){const P=[[s*w(base),base],[s*(w(base)+.06),base-.1]];for(let i=0;i<=14;i++){const y=base+i/14*1.1,j=.03*sin(i*2.7+s);P.push([s*(w(min(y,crest))+.02+j+(y>crest?(y-crest)*.6:0)),y])}P.push([s*1.1,.5],[s*1.1,-.9],[s*.1,-.9]);pl(g,P,true);fil(g,"rgba(242,115,74,.012)");pl(g,P.slice(0,16));stk(g,"#f2c79a",1.3,px,3)}
+ g.beginPath();g.moveTo(-w(crest),crest+.04);g.lineTo(w(crest),crest+.04);g.lineTo(w(crest)+.12,crest+.12);g.lineTo(-w(crest)-.12,crest+.12);g.closePath();fil(g,"rgba(91,140,255,.22)");
+ const face=[];for(let i=0;i<=30;i++){const u=i/30*2-1;face.push([u*w(crest),crest-.06*(1-u*u)])}for(let i=30;i>=0;i--){const u=i/30*2-1;face.push([u*w(base),base-.02*(1-u*u)])}
+ const gr=g.createLinearGradient(0,crest,0,base);gr.addColorStop(0,"rgba(212,236,255,.16)");gr.addColorStop(1,"rgba(212,236,255,.05)");pl(g,face,true);fil(g,gr);bp(g,px,1.5,6);
+ for(let k=1;k<9;k++){const y=base+k*(crest-base)/9,ww=w(y),P=[];for(let i=0;i<=20;i++){const u=i/20*2-1;P.push([u*ww,y-.06*(1-u*u)*((y-base)/(crest-base))-.02*(1-u*u)*(1-(y-base)/(crest-base))])}pl(g,P);stk(g,"rgba(212,236,255,.2)",.8,px)}
+ pl(g,face.slice(0,31));bp(g,px,2,8);
+ for(const x of[-.55,-.4,.4,.55]){rr(g,x-.03,crest+.02,.06,.2,.01);fil(g,"rgba(5,13,23,.9)");bp(g,px,1.1);pl(g,[[x-.035,crest+.22],[x,crest+.26],[x+.035,crest+.22]]);bp(g,px,1)}
+ rr(g,-.36,-.7,.72,.1,.01);fil(g,"rgba(5,13,23,.9)");bp(g,px,1.2);for(let k=0;k<8;k++){g.fillStyle="rgba(255,227,106,.55)";g.fillRect(-.32+k*.085,-.66,.04,.03)}},
+pile(g,px){g.save();g.beginPath();g.ellipse(0,0,.72,.48,0,0,TAU);fil(g,"rgba(20,24,28,.9)");g.clip();
+ for(let r=0;r<17;r++){const y=-.5+r*.06;ln(g,-.8,y,.8,y);stk(g,"rgba(212,236,255,.22)",.8,px);for(let k=0;k<12;k++){const x=-.8+k*.15+(r%2)*.075;ln(g,x,y,x,y+.06);stk(g,"rgba(212,236,255,.16)",.8,px);if((k+r)%3===0){g.beginPath();g.arc(x+.075,y+.03,.012,0,TAU);fil(g,"rgba(232,181,99,.35)")}}}
+ g.restore();g.beginPath();g.ellipse(0,0,.72,.48,0,0,TAU);bp(g,px,1.6,6);
+ ln(g,.5,.05,1.15,.05);stk(g,"#5b8cff",3,px,6);rr(g,1.1,.0,.08,.1,.01);bp(g,px,1);
+ ln(g,-1.2,-.48,1.2,-.48);stk(g,BL2,1,px)}
+};
+
 
 /* ---------- layout ---------- */
 const hud=document.querySelector(".hud");
@@ -501,11 +563,20 @@ function layout(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
  if(!u||u===1){u=tu;cx=tcx;cy=tcy}fitTicks()}
 function fitTicks(){let right=-1e9;document.querySelectorAll(".ticks i").forEach(t=>{t.classList.remove("hide");const l=t.offsetLeft,w=t.offsetWidth;if(l<right+10)t.classList.add("hide");else right=l+w})}
 
+/* ---------- ink: crisp lines and fills under the particles, in scene units (y up) ---------- */
+let inkPrev=null,inkPA=0,inkCA=0;
+function ink(id,al){const f=INK[id];if(!f||al<=.004)return;ctx.save();ctx.setTransform(DPR*u,0,0,-DPR*u,DPR*cx,DPR*cy);ctx.globalAlpha=al;ctx.globalCompositeOperation="source-over";ctx.lineCap="round";ctx.lineJoin="round";f(ctx,1/u);ctx.restore()}
+function pl(g,P,closed){g.beginPath();g.moveTo(P[0][0],P[0][1]);for(let i=1;i<P.length;i++)g.lineTo(P[i][0],P[i][1]);if(closed)g.closePath()}
+function rr(g,x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
+function stk(g,col,w,px,glow){g.strokeStyle=col;g.lineWidth=w*px;g.shadowColor=col;g.shadowBlur=glow||0;g.stroke();g.shadowBlur=0}
+function fil(g,col){g.fillStyle=col;g.fill()}
+
 /* ---------- frame ---------- */
 let cur=0,since=0,last=performance.now();const o={x:0,y:0,b:0,c:0,s:1};
 function frame(now){if(!W){requestAnimationFrame(frame);return}const dt=Math.min(.05,(now-last)/1000);last=now;T=FREEZE!==null?FREEZE:T+dt*(reduce?.3:1);since+=dt;
  u+=(tu-u)*.06;cx+=(tcx-cx)*.06;cy+=(tcy-cy)*.06;AX=W/2/u+.05;AY=Math.max(cy,H-cy)/u+.05;
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;ctx.fillStyle=CFG.fade;ctx.fillRect(0,0,W,H);
+ inkCA=Math.min(1,inkCA+(since>.3?dt*1.1:0));inkPA=Math.max(0,inkPA-dt*2.5);ink(inkPrev,inkPA);ink(S[cur].id,inkCA*inkCA*(3-2*inkCA));
  ctx.globalCompositeOperation="lighter";const fn=SH[S[cur].id],boost=Math.min(.3,since*.08),base=Math.max(2.2,Math.min(4.2,u/80));
  for(let i=0;i<N;i++){fn((i+.5)/N,A[i],B[i],C[i],D[i],o);const k=K[i]+boost;PX[i]+=(o.x-PX[i])*k;PY[i]+=(o.y-PY[i])*k;PB[i]+=(o.b-PB[i])*.07;PS[i]+=(o.s-PS[i])*.07;
   if(abs(o.x-PX[i])+abs(o.y-PY[i])<.2)PC[i]=o.c;if(PB[i]<.012)continue;
@@ -532,7 +603,7 @@ function show(i){const s=S[i];
  const era=ERAS.filter(e=>e[0]<=i).pop()[0];document.querySelectorAll(".ticks i").forEach(t=>t.classList.toggle("on",+t.dataset.i===era));
  document.querySelectorAll("#cast a").forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
  document.title=CFG.title+" — "+s.t}
-function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;cur=i;since=0;rng.value=i;
+function go(i,fromHash){i=Math.max(0,Math.min(LAST,i));if(i===cur&&swapT)return;const first=!swapT;if(!first&&i!==cur){inkPrev=S[cur].id;inkPA=inkCA;inkCA=0}cur=i;since=0;rng.value=i;
  if(!fromHash&&location.hash.slice(1)!==S[i].id)try{history.replaceState(null,"","#"+S[i].id)}catch(e){location.hash=S[i].id}
  chime();clearTimeout(swapT);if(first){show(i);swapT=1;return}read.classList.add("out");swapT=setTimeout(()=>{show(cur);read.classList.remove("out")},480);playClock=0}
 rng.addEventListener("input",()=>go(+rng.value));
